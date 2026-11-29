@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { MAIN_SITE_URL } from '../lib/siteLinks'
+import SiteFooter from './SiteFooter.vue'
 
 const props = defineProps({
   stats: { type: Object, default: null },
@@ -264,6 +265,8 @@ onBeforeUnmount(() => {
     <h2 class="display">數字很多，真正重要的是脈絡。</h2>
     <button class="cta" type="button" :disabled="!ready" @click="$emit('enter')">進入財報引擎</button>
   </section>
+
+  <SiteFooter />
   </main>
 </template>
 
