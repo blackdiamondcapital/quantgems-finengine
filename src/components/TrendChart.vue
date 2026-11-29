@@ -30,7 +30,7 @@ function render() {
     tooltip: {
       trigger: 'axis',
       backgroundColor: '#10151f',
-      borderColor: 'rgba(45,212,191,0.28)',
+      borderColor: 'rgba(212, 175, 110,0.28)',
       textStyle: { color: '#e8e4dc', fontFamily: 'Noto Sans TC' },
     },
     xAxis: {
@@ -70,7 +70,7 @@ function render() {
         name: '營收',
         type: 'bar',
         data: revenue,
-        itemStyle: { color: 'rgba(45, 212, 191, 0.55)' },
+        itemStyle: { color: 'rgba(212, 175, 110, 0.55)' },
         barMaxWidth: 28,
       },
       {

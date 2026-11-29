@@ -227,7 +227,7 @@ onUnmounted(() => {
   padding: 12px 16px;
   border-radius: 14px;
   background: rgba(8, 12, 16, 0.96);
-  border: 1px solid rgba(45, 212, 191, 0.35);
+  border: 1px solid rgba(212, 175, 110, 0.35);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   min-width: 300px;
   max-width: 420px;
@@ -236,8 +236,8 @@ onUnmounted(() => {
 }
 
 .pwa-update-banner {
-  border-color: rgba(45, 212, 191, 0.55);
-  box-shadow: 0 8px 32px rgba(45, 212, 191, 0.18);
+  border-color: rgba(212, 175, 110, 0.55);
+  box-shadow: 0 8px 32px rgba(212, 175, 110, 0.18);
 }
 
 .pwa-install-icon img {
@@ -270,7 +270,7 @@ onUnmounted(() => {
 }
 
 .pwa-btn-install {
-  background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+  background: linear-gradient(135deg, #e8c98a, #14b8a6);
   color: #041311;
   border: none;
   border-radius: 8px;

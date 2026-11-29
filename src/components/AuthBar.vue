@@ -85,7 +85,7 @@ async function handleLogout() {
   padding: 0.12rem 0.4rem;
   border-radius: 999px;
   color: #041311;
-  background: linear-gradient(135deg, var(--aqua), #5eead4);
+  background: linear-gradient(135deg, #e8c98a, #c9a56a);
   flex-shrink: 0;
 }
 
@@ -106,15 +106,15 @@ a.btn-auth {
   font-size: 0.8rem;
   font-weight: 600;
   background: var(--aqua-dim);
-  border: 1px solid rgba(45, 212, 191, 0.5);
-  color: #ccfbf1;
+  border: 1px solid rgba(212, 175, 110, 0.5);
+  color: #f4e6c4;
   box-sizing: border-box;
 }
 
 .btn-auth.subscribe:hover {
   border-color: var(--aqua);
-  background: rgba(45, 212, 191, 0.22);
-  color: #fff;
+  background: rgba(212, 175, 110, 0.22);
+  color: #f7edd4;
 }
 
 @media (max-width: 767px) {

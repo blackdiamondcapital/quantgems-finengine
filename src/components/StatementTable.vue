@@ -205,7 +205,7 @@ function formatDelta(item, periodValue) {
 
 .search:focus {
   outline: none;
-  border-color: rgba(45, 212, 191, 0.45);
+  border-color: rgba(212, 175, 110, 0.45);
 }
 
 .toggle-full {
@@ -258,11 +258,11 @@ thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #10151f;
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  background: #0c1524;
+  color: #c9a56a;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
   border-bottom: 1px solid var(--line-strong);
 }
 
@@ -282,12 +282,13 @@ thead th {
   position: sticky;
   left: 0;
   z-index: 2;
-  background: #0c1018;
+  background: #080f1c;
+  color: rgba(232, 201, 138, 0.88);
 }
 
 thead .sticky {
   z-index: 3;
-  background: #10151f;
+  background: #0c1524;
 }
 
 .col-num {
@@ -297,19 +298,19 @@ thead .sticky {
 
 .section-row td {
   padding-top: 1rem;
-  border-bottom-color: rgba(45, 212, 191, 0.18);
+  border-bottom-color: rgba(212, 175, 110, 0.18);
 }
 
 .section-row .section-title {
-  color: var(--aqua);
+  color: rgba(232, 201, 138, 0.78);
   font-family: var(--display);
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
-  background: #101820;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  background: #0c1524;
 }
 
 .section-row .section-fill {
-  background: linear-gradient(90deg, rgba(45, 212, 191, 0.1), transparent 70%);
+  background: linear-gradient(90deg, rgba(212, 175, 110, 0.1), transparent 70%);
 }
 
 .emphasis .label {

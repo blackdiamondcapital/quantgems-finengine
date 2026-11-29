@@ -360,7 +360,9 @@ onMounted(async () => {
   border-radius: 10px;
   object-fit: cover;
   display: block;
-  background: #0a0e14;
+  background: #080f1c;
+  border: 1px solid rgba(212, 175, 110, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.1);
 }
 
 .brand-title {
@@ -375,13 +377,13 @@ onMounted(async () => {
 
 .brand-title__name {
   font-weight: 700;
-  color: #e8eef8;
+  color: #f7edd4;
 }
 
 .brand-title__tag {
   font-weight: 600;
-  color: var(--aqua);
-  letter-spacing: 0.02em;
+  color: var(--gold-soft, var(--aqua));
+  letter-spacing: 0.08em;
 }
 
 .spacer { flex: 1; }
@@ -393,10 +395,10 @@ onMounted(async () => {
   gap: 0.4rem;
   height: 36px;
   padding: 0 0.75rem 0 0.55rem;
-  border: 1px solid rgba(45, 212, 191, 0.45);
+  border: 1px solid rgba(212, 175, 110, 0.45);
   border-radius: 999px;
   background:
-    linear-gradient(145deg, rgba(45, 212, 191, 0.22), rgba(45, 212, 191, 0.06) 55%, rgba(212, 165, 116, 0.1));
+    linear-gradient(145deg, rgba(212, 175, 110, 0.22), rgba(212, 175, 110, 0.06) 55%, rgba(212, 165, 116, 0.1));
   color: var(--aqua);
   font-size: 0.84rem;
   font-weight: 700;
@@ -416,7 +418,7 @@ onMounted(async () => {
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 999px;
-  background: rgba(45, 212, 191, 0.18);
+  background: rgba(212, 175, 110, 0.18);
   transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
@@ -444,11 +446,11 @@ onMounted(async () => {
 
 .btn-screener:hover:not(:disabled) {
   transform: translateY(-2px) scale(1.03);
-  border-color: rgba(45, 212, 191, 0.85);
+  border-color: rgba(212, 175, 110, 0.85);
   color: #7ef0dc;
   background:
-    linear-gradient(145deg, rgba(45, 212, 191, 0.32), rgba(45, 212, 191, 0.1) 55%, rgba(212, 165, 116, 0.16));
-  box-shadow: 0 8px 22px rgba(45, 212, 191, 0.18);
+    linear-gradient(145deg, rgba(212, 175, 110, 0.32), rgba(212, 175, 110, 0.1) 55%, rgba(212, 165, 116, 0.16));
+  box-shadow: 0 8px 22px rgba(212, 175, 110, 0.18);
 }
 
 .btn-screener:hover:not(:disabled) .btn-screener__icon {
@@ -575,7 +577,7 @@ h1 {
 }
 
 .basis-btn.active {
-  background: rgba(45, 212, 191, 0.12);
+  background: rgba(212, 175, 110, 0.12);
   color: var(--aqua);
 }
 

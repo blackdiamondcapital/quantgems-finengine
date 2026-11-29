@@ -39,7 +39,7 @@ const stockTitle = computed(() => {
   return code || name || ''
 })
 
-const COLORS = ['#2dd4bf', '#d4a574', '#e8e4dc', '#e07a6a', '#7aa2ff', '#c4b5fd', '#fbbf24', '#67e8f9']
+const COLORS = ['#e8c98a', '#c9a56a', '#f4e6c4', '#f3b4b8', '#9ee0c3', '#d4af6e', '#b8956a', '#f7edd4']
 const MAX_SERIES = 8
 
 const PRESET_DEFAULTS = {
@@ -264,7 +264,7 @@ function render() {
       tooltip: {
         trigger: 'axis',
         backgroundColor: '#10151f',
-        borderColor: 'rgba(45,212,191,0.28)',
+        borderColor: 'rgba(212, 175, 110,0.28)',
         textStyle: { color: '#e8e4dc', fontFamily: 'Noto Sans TC' },
         formatter: (params) => {
           const rows = Array.isArray(params) ? params : [params]
@@ -501,7 +501,7 @@ onBeforeUnmount(() => {
 
 .search:focus {
   outline: none;
-  border-color: rgba(45, 212, 191, 0.45);
+  border-color: rgba(212, 175, 110, 0.45);
 }
 
 .menu-actions {
@@ -548,7 +548,7 @@ onBeforeUnmount(() => {
   color: var(--aqua);
   font-size: 0.75rem;
   letter-spacing: 0.1em;
-  border-bottom: 1px solid rgba(45, 212, 191, 0.15);
+  border-bottom: 1px solid rgba(212, 175, 110, 0.15);
   margin-bottom: 0.15rem;
 }
 
@@ -566,12 +566,12 @@ onBeforeUnmount(() => {
 }
 
 .field-item:hover {
-  background: rgba(45, 212, 191, 0.06);
+  background: rgba(212, 175, 110, 0.06);
 }
 
 .field-item.active {
-  background: rgba(45, 212, 191, 0.12);
-  border-color: rgba(45, 212, 191, 0.28);
+  background: rgba(212, 175, 110, 0.12);
+  border-color: rgba(212, 175, 110, 0.28);
 }
 
 .field-item.disabled {
@@ -606,7 +606,7 @@ onBeforeUnmount(() => {
 }
 
 .stock-code {
-  color: var(--aqua, #2dd4bf);
+  color: var(--aqua, #e8c98a);
   font-weight: 700;
   letter-spacing: 0.04em;
 }

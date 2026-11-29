@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="statement-cards">
-      <article class="statement-card income-card" style="--accent: #2dd4bf; --accent-soft: rgba(45, 212, 191, 0.16)">
+      <article class="statement-card income-card" style="--accent: #e8c98a; --accent-soft: rgba(212, 175, 110, 0.16)">
         <div class="card-top">
           <span class="card-no mono">01</span>
           <span class="card-code">損益表</span>
@@ -298,7 +298,7 @@ onBeforeUnmount(() => {
   max-height: 680px;
   right: -8%;
   top: -10%;
-  background: radial-gradient(circle, rgba(45, 212, 191, 0.16), transparent 68%);
+  background: radial-gradient(circle, rgba(212, 175, 110, 0.16), transparent 68%);
 }
 
 .g2 {
@@ -351,7 +351,9 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   object-fit: cover;
   display: block;
-  background: #0a0e14;
+  background: #080f1c;
+  border: 1px solid rgba(212, 175, 110, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.1);
 }
 
 .brand-title {
@@ -368,13 +370,13 @@ onBeforeUnmount(() => {
 
 .brand-title__name {
   font-weight: 700;
-  color: #e8eef8;
+  color: #f7edd4;
 }
 
 .brand-title__tag {
   font-weight: 600;
-  color: var(--aqua);
-  letter-spacing: 0.02em;
+  color: var(--gold-soft, var(--aqua));
+  letter-spacing: 0.08em;
 }
 
 .topnav {
@@ -436,10 +438,14 @@ onBeforeUnmount(() => {
 
 .eyebrow {
   margin: 0 0 1rem;
-  color: var(--aqua);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #e8c98a, rgba(212, 175, 110, 0.55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .brand {
@@ -447,10 +453,11 @@ onBeforeUnmount(() => {
   font-family: var(--sans);
   font-size: clamp(2.4rem, 5.5vw, 4.2rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
   line-height: 1.05;
   white-space: nowrap;
-  color: #f0f4fa;
+  color: #f7edd4;
+  text-shadow: 0 1px 18px rgba(232, 201, 138, 0.18);
 }
 
 .headline {
@@ -458,8 +465,11 @@ onBeforeUnmount(() => {
   font-family: var(--sans);
   font-size: clamp(1.55rem, 3vw, 2.2rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--aqua);
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, #e8c98a, #c9a56a 55%, rgba(232, 201, 138, 0.72));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .lead {
@@ -500,8 +510,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.45rem;
   padding: 0.35rem 0.7rem;
-  border: 1px solid rgba(45, 212, 191, 0.22);
-  background: rgba(45, 212, 191, 0.05);
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 110, 0.28);
+  background: linear-gradient(165deg, rgba(212, 175, 110, 0.12), rgba(8, 15, 28, 0.55));
+  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.1);
   color: var(--paper-dim);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
@@ -518,7 +530,7 @@ onBeforeUnmount(() => {
 }
 
 .hero-points span:hover {
-  border-color: rgba(45, 212, 191, 0.5);
+  border-color: rgba(212, 175, 110, 0.5);
   color: var(--paper);
 }
 
@@ -546,10 +558,13 @@ onBeforeUnmount(() => {
   inset: 0;
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   background:
-    linear-gradient(160deg, rgba(45, 212, 191, 0.14), transparent 55%),
-    linear-gradient(320deg, rgba(212, 165, 116, 0.1), transparent 48%),
-    rgba(10, 12, 18, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.28);
+    linear-gradient(160deg, rgba(212, 175, 110, 0.18), transparent 55%),
+    linear-gradient(320deg, rgba(232, 201, 138, 0.1), transparent 48%),
+    rgba(8, 15, 28, 0.72);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 175, 110, 0.34),
+    inset 0 1px 0 rgba(255, 248, 230, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.35);
   animation: facetPulse 8s ease-in-out infinite;
 }
 
@@ -763,7 +778,7 @@ onBeforeUnmount(() => {
 
 .statement-card {
   --accent: var(--aqua);
-  --accent-soft: rgba(45, 212, 191, 0.16);
+  --accent-soft: rgba(212, 175, 110, 0.16);
   position: relative;
   min-height: 390px;
   padding: 2rem;
@@ -916,7 +931,7 @@ onBeforeUnmount(() => {
   padding: 1.25rem;
   border: 1px solid var(--line);
   background:
-    linear-gradient(145deg, rgba(45, 212, 191, 0.08), transparent 55%),
+    linear-gradient(145deg, rgba(212, 175, 110, 0.08), transparent 55%),
     rgba(12, 15, 22, 0.72);
   overflow: hidden;
   transition:
@@ -945,9 +960,9 @@ onBeforeUnmount(() => {
 
 .steps li:hover {
   transform: translateY(-4px);
-  border-color: rgba(45, 212, 191, 0.4);
+  border-color: rgba(212, 175, 110, 0.4);
   background:
-    linear-gradient(145deg, rgba(45, 212, 191, 0.14), transparent 60%),
+    linear-gradient(145deg, rgba(212, 175, 110, 0.14), transparent 60%),
     rgba(14, 18, 26, 0.92);
 }
 
@@ -963,7 +978,7 @@ onBeforeUnmount(() => {
   bottom: -45px;
   width: 105px;
   height: 105px;
-  border: 1px solid rgba(45, 212, 191, 0.15);
+  border: 1px solid rgba(212, 175, 110, 0.15);
   transform: rotate(45deg);
 }
 
@@ -997,7 +1012,7 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 2.6rem;
   height: 2.6rem;
-  border: 1px solid rgba(45, 212, 191, 0.3);
+  border: 1px solid rgba(212, 175, 110, 0.3);
   color: var(--aqua);
   font-size: 1rem;
   transform: rotate(45deg);
@@ -1058,7 +1073,7 @@ onBeforeUnmount(() => {
 }
 
 .data-metrics > div:hover {
-  background: rgba(45, 212, 191, 0.05);
+  background: rgba(212, 175, 110, 0.05);
 }
 
 .data-metrics strong {
@@ -1093,7 +1108,7 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  border: 1px solid rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(212, 175, 110, 0.12);
   pointer-events: none;
 }
 

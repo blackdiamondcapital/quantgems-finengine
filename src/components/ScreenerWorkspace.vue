@@ -876,7 +876,7 @@ onMounted(async () => {
 
 .brand-title__name {
   font-weight: 700;
-  color: #e8eef8;
+  color: #f7edd4;
 }
 
 .brand-title__tag {
@@ -900,7 +900,7 @@ onMounted(async () => {
   display: inline-block;
   margin-top: 0.55rem;
   padding: 0.15rem 0.5rem;
-  border: 1px solid rgba(45, 212, 191, 0.35);
+  border: 1px solid rgba(212, 175, 110, 0.35);
   border-radius: 999px;
   font-size: 0.72rem;
   letter-spacing: 0.06em;
@@ -910,9 +910,9 @@ onMounted(async () => {
 .pro-gate {
   margin-top: 1.5rem;
   padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid rgba(45, 212, 191, 0.28);
+  border: 1px solid rgba(212, 175, 110, 0.28);
   background:
-    linear-gradient(160deg, rgba(45, 212, 191, 0.1), transparent 55%),
+    linear-gradient(160deg, rgba(212, 175, 110, 0.1), transparent 55%),
     rgba(10, 12, 18, 0.65);
   max-width: 36rem;
 }
@@ -969,8 +969,8 @@ a.pro-gate__link {
 }
 
 .preset.active {
-  border-color: rgba(45, 212, 191, 0.45);
-  background: rgba(45, 212, 191, 0.1);
+  border-color: rgba(212, 175, 110, 0.45);
+  background: rgba(212, 175, 110, 0.1);
 }
 
 .preset-label {
@@ -1032,7 +1032,7 @@ a.pro-gate__link {
   min-width: 0;
   margin: 0;
   padding: 0.75rem;
-  border: 1px solid rgba(45, 212, 191, 0.18);
+  border: 1px solid rgba(212, 175, 110, 0.18);
 }
 
 .filter-group legend {
@@ -1146,7 +1146,7 @@ thead .sticky {
 }
 
 .row:hover td {
-  background: rgba(45, 212, 191, 0.06);
+  background: rgba(212, 175, 110, 0.06);
 }
 
 .stock {
