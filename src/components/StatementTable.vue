@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { changeClass, changePct, formatMoney, formatRatio } from '../utils/format'
+import { changePct, formatMoney, formatRatio } from '../utils/format'
 import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 
 const props = defineProps({
@@ -71,15 +71,6 @@ function formatDelta(item, periodValue) {
   return `${d > 0 ? '+' : ''}${d.toFixed(1)}%`
 }
 
-function rowEmphasis(item) {
-  if (props.payload?.kind === 'income' && showAllFields.value) return false
-  return Boolean(item.emphasis)
-}
-
-function deltaTrendClass(item, periodValue) {
-  return changeClass(cell(item, periodValue), cell(item, prevPeriodValue(periodValue)))
-}
-
 </script>
 
 <template>
@@ -131,7 +122,6 @@ function deltaTrendClass(item, periodValue) {
             <tr
               v-for="item in sec.items"
               :key="item.key"
-              :class="{ emphasis: rowEmphasis(item) }"
             >
               <td class="sticky col-item">
                 <span class="label">{{ item.label }}</span>
@@ -144,8 +134,7 @@ function deltaTrendClass(item, periodValue) {
                 <div class="val">{{ formatCell(item, cell(item, p.value), p.value) }}</div>
                 <div
                   v-if="formatDelta(item, p.value)"
-                  class="delta"
-                  :class="deltaTrendClass(item, p.value)"
+                  class="delta muted"
                 >
                   {{ formatDelta(item, p.value) }}
                 </div>
@@ -236,7 +225,7 @@ thead th {
   top: 0;
   z-index: 2;
   background: #0c1524;
-  color: #c9a56a;
+  color: rgba(232, 228, 220, 0.72);
   font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -266,7 +255,7 @@ thead th {
 thead .sticky {
   z-index: 3;
   background: #0c1524;
-  color: rgba(232, 201, 138, 0.88);
+  color: rgba(232, 228, 220, 0.72);
 }
 
 .col-num {
@@ -277,7 +266,7 @@ thead .sticky {
 
 .section-row td {
   padding-top: 1rem;
-  border-bottom-color: rgba(212, 175, 110, 0.18);
+  border-bottom-color: rgba(232, 228, 220, 0.08);
 }
 
 .section-row .section-title {
@@ -293,17 +282,9 @@ thead .sticky {
   background: transparent;
 }
 
-.emphasis .label {
-  color: var(--paper);
-  font-weight: 600;
-}
-
-.emphasis .val {
-  font-weight: 650;
-}
-
 .label {
   display: block;
+  color: rgba(232, 228, 220, 0.9);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -313,15 +294,6 @@ thead .sticky {
 .delta {
   font-size: 0.68rem;
   margin-top: 0.1rem;
-  color: var(--muted);
-}
-
-.delta.up {
-  color: var(--up);
-}
-
-.delta.down {
-  color: var(--down);
 }
 
 .scroll-hint {
