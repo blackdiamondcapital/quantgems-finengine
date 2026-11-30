@@ -1,7 +1,10 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { useMobileUi } from '../composables/useMobileUi'
 import { MAIN_SITE_URL } from '../lib/siteLinks'
 import SiteFooter from './SiteFooter.vue'
+
+const { isMobileUi } = useMobileUi()
 
 const props = defineProps({
   stats: { type: Object, default: null },
@@ -66,37 +69,45 @@ onBeforeUnmount(() => {
       <div class="grid-fade" />
     </div>
 
-    <header class="topbar anim-rise">
-      <div class="brand-lockup">
-        <img
-          class="brand-icon"
-          src="/quantgems-finengine-icon.png"
-          alt="QuantGems 財報引擎"
-          width="40"
-          height="40"
-          decoding="async"
-        />
-        <span class="brand-title">
-          <span class="brand-title__name">QuantGems®</span>
-          <span class="brand-title__tag">財報引擎</span>
-        </span>
-      </div>
-      <nav class="topnav" aria-label="頁面導覽">
-        <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
-          <span class="home-link__full">QuantGems® 主站</span>
-          <span class="home-link__short">主站</span>
-        </a>
-        <a href="#capabilities">核心能力</a>
-        <a href="#workflow">解讀流程</a>
-        <button type="button" class="screener-entry--desktop" :disabled="!ready" @click="$emit('goto-screener')">財務選股</button>
-        <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
-      </nav>
+    <header class="topbar anim-rise" :class="{ 'topbar--mobile': isMobileUi }">
+      <template v-if="isMobileUi">
+        <p class="mobile-head__kicker">台股財報查詢</p>
+        <nav class="topnav topnav--mobile" aria-label="頁面導覽">
+          <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
+        </nav>
+      </template>
+      <template v-else>
+        <div class="brand-lockup">
+          <img
+            class="brand-icon"
+            src="/quantgems-finengine-icon.png"
+            alt="QuantGems 財報引擎"
+            width="40"
+            height="40"
+            decoding="async"
+          />
+          <span class="brand-title">
+            <span class="brand-title__name">QuantGems®</span>
+            <span class="brand-title__tag">財報引擎</span>
+          </span>
+        </div>
+        <nav class="topnav" aria-label="頁面導覽">
+          <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
+            <span class="home-link__full">QuantGems® 主站</span>
+            <span class="home-link__short">主站</span>
+          </a>
+          <a href="#capabilities">核心能力</a>
+          <a href="#workflow">解讀流程</a>
+          <button type="button" class="screener-entry--desktop" :disabled="!ready" @click="$emit('goto-screener')">財務選股</button>
+          <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
+        </nav>
+      </template>
     </header>
 
     <div class="hero-stage">
       <div class="copy anim-rise">
-        <p class="eyebrow">台股基本面情報 · 01</p>
-        <p class="brand">QuantGems®</p>
+        <p v-if="!isMobileUi" class="eyebrow">台股基本面情報 · 01</p>
+        <p v-if="!isMobileUi" class="brand">QuantGems®</p>
         <h1 class="headline anim-rise anim-rise-delay-1">財報引擎</h1>
         <p class="lead anim-rise anim-rise-delay-2">
           不只是看數字，而是看見企業如何運轉。把季報切成可讀的切面——損益、資產負債、現金流，一次對齊。
@@ -339,6 +350,35 @@ onBeforeUnmount(() => {
   gap: 0.75rem;
   font-size: 0.78rem;
   letter-spacing: 0.18em;
+}
+
+.topbar--mobile {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.mobile-head__kicker {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 110, 0.16),
+    rgba(212, 175, 110, 0.05)
+  );
+  border: 1px solid rgba(212, 175, 110, 0.22);
+  border-radius: 8px;
+}
+
+.topnav--mobile {
+  margin-left: auto;
 }
 
 .brand-lockup {
@@ -1194,18 +1234,18 @@ onBeforeUnmount(() => {
     display: none !important;
   }
 
-  .topbar {
+  .topbar:not(.topbar--mobile) {
     gap: 0.5rem;
     align-items: flex-start;
   }
 
-  .topnav {
+  .topbar:not(.topbar--mobile) .topnav {
     display: flex;
     gap: 0.55rem;
     flex-shrink: 0;
   }
 
-  .topnav a:not(.home-link) { display: none; }
+  .topbar:not(.topbar--mobile) .topnav a:not(.home-link) { display: none; }
 
   .topnav button {
     min-height: 44px;
@@ -1214,7 +1254,11 @@ onBeforeUnmount(() => {
     letter-spacing: 0.04em;
   }
 
-  .brand-title__name { display: none; }
+  .topbar:not(.topbar--mobile) .brand-title__name { display: none; }
+
+  .topbar--mobile + .hero-stage .headline {
+    margin-top: 0.15rem;
+  }
 }
 
 @media (max-width: 560px) {
