@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { changeClass, changePct, formatMoney, formatRatio } from '../utils/format'
 import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 
@@ -14,8 +14,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['toggle-full'])
-
-const query = ref('')
 
 const periods = computed(() => props.payload?.periods || [])
 
@@ -32,7 +30,6 @@ const keyAccountsOnly = computed(
 )
 
 const sections = computed(() => {
-  const q = query.value.trim().toLowerCase()
   let src = (props.payload?.sections || []).filter(
     (sec) => sec.id !== 'oci' && sec.section !== '其他綜合損益',
   )
@@ -49,18 +46,7 @@ const sections = computed(() => {
       }))
       .filter((sec) => sec.items.length)
   }
-  if (!q) return src
-
   return src
-    .map((sec) => ({
-      ...sec,
-      items: sec.items.filter(
-        (item) =>
-          item.label?.toLowerCase().includes(q) ||
-          item.key?.toLowerCase().includes(q),
-      ),
-    }))
-    .filter((sec) => sec.items.length)
 })
 
 const visibleCount = computed(() =>
@@ -106,19 +92,11 @@ function formatDelta(item, periodValue) {
       <div class="counts muted">
         <span v-if="keyAccountsOnly" class="counts-focus">重點科目 · {{ visibleCount }} 項</span>
         <span v-else-if="shownFields != null && totalFields != null">
-          顯示 {{ query ? visibleCount : shownFields }} / {{ totalFields }} 科目
+          顯示 {{ shownFields }} / {{ totalFields }} 科目
         </span>
         <span v-else-if="visibleCount">共 {{ visibleCount }} 科目</span>
       </div>
       <div class="toolbar-actions">
-        <input
-          v-if="!keyAccountsOnly"
-          v-model="query"
-          class="search"
-          type="search"
-          placeholder="搜尋科目名稱或代碼…"
-          aria-label="搜尋科目"
-        />
         <button
           v-if="focusKeyAccounts"
           type="button"
@@ -140,7 +118,7 @@ function formatDelta(item, periodValue) {
 
     <div v-if="loading" class="state muted">讀取報表中…</div>
     <div v-else-if="!payload || !sections.length" class="state muted">
-      {{ query ? '找不到符合的科目' : '尚無此報表資料' }}
+      尚無此報表資料
     </div>
     <template v-else>
       <p class="scroll-hint muted">左右滑動查看更多期間</p>
@@ -227,20 +205,6 @@ function formatDelta(item, periodValue) {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-}
-
-.search {
-  min-width: min(280px, 100%);
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--line);
-  background: rgba(8, 10, 14, 0.85);
-  color: var(--paper);
-  font-size: 0.88rem;
-}
-
-.search:focus {
-  outline: none;
-  border-color: rgba(212, 175, 110, 0.45);
 }
 
 .toggle-full {
@@ -416,13 +380,6 @@ thead .sticky {
     flex-direction: column;
     align-items: stretch;
     gap: 0.35rem;
-  }
-
-  .search {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    font-size: 1rem;
   }
 
   .toggle-full {
