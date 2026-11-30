@@ -168,6 +168,25 @@ def safe_div(numerator: Any, denominator: Any) -> Optional[float]:
     return num / den
 
 
+HIGHLIGHT_FROM_INCOME = {
+    "revenue": "Revenue",
+    "gross_profit": "GrossProfitFromOperations",
+    "op_profit": "ProfitLossFromOperatingActivities",
+    "net_profit": "ProfitLoss",
+    "eps": "BasicEarningsLossPerShareTotal",
+}
+
+
+def apply_highlight_income_basis(highlight: dict, income_row: dict) -> dict:
+    """累計／Q4 單季換算後寫回 highlight 慣用欄位，保留資產負債等 join 欄位。"""
+    out = dict(highlight)
+    for dest, src in HIGHLIGHT_FROM_INCOME.items():
+        if src in income_row and income_row[src] is not None:
+            val = income_row[src]
+            out[dest] = float(val) if isinstance(val, Decimal) else val
+    return out
+
+
 def enrich_highlight_ratios(hl: dict, ratio_row: Optional[dict] = None) -> dict:
     """以 highlight 同期財報計算比率；ratios 表有值時優先採用。"""
     computed = {
@@ -469,10 +488,12 @@ def report_overview(code: str):
                     )
                     year_rows = [serialize_row(r) for r in cur.fetchall()]
             transformed = transform_income_rows(year_rows, basis)
-            hl = next(
+            matched_income = next(
                 (r for r in transformed if r.get("period") == hl.get("period")),
-                hl,
+                None,
             )
+            if matched_income:
+                hl = apply_highlight_income_basis(hl, matched_income)
             hl["periodLabel"] = period_label(hl.get("period"))
         hl = enrich_highlight_ratios(hl, matched_ratio)
 

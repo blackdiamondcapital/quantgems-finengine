@@ -266,7 +266,7 @@ onBeforeUnmount(() => {
         <p class="muted meta">
           <span v-if="symbol.market">{{ symbol.market }}</span>
           <span v-if="symbol.industry"> · {{ symbol.industry }}</span>
-          <span v-if="overview?.latestPeriod"> · 最新 {{ overview.latestPeriod }}</span>
+          <span v-if="overview?.latestPeriod" class="meta-period"> · 最新 {{ overview.latestPeriod }}</span>
         </p>
       </div>
       <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
@@ -829,11 +829,7 @@ h1 {
     display: none;
   }
 
-  .identity .meta span:not(:first-child) {
-    display: none;
-  }
-
-  .statement-pane--income .identity {
+  .identity .meta span:not(:first-child):not(.meta-period) {
     display: none;
   }
 
