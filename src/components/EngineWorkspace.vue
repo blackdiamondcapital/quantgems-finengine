@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
           :aria-expanded="mobileToolsOpen"
           @click="mobileToolsOpen = !mobileToolsOpen"
         >
-          {{ mobileToolsOpen ? '收合選項' : '單季／年初至今' }}
+          {{ mobileToolsOpen ? '收合選項' : '單季／累計' }}
           <span class="mobile-tools-chev" aria-hidden="true">{{ mobileToolsOpen ? '▴' : '▾' }}</span>
         </button>
         <div
@@ -349,14 +349,14 @@ onBeforeUnmount(() => {
                 :class="{ active: incomeBasis === 'cumulative' }"
                 @click="setIncomeBasis('cumulative')"
               >
-                年初至今
+                累計
               </button>
             </div>
             <span class="basis-hint muted basis-hint--desktop">
               {{
                 kind === 'ratios'
                   ? '毛利率／ROE 依下方損益期間重算'
-                  : '年初至今：Q2＝1–6月、Q3＝1–9月、Q4＝全年'
+                  : '累計欄為年初至該季合計，例：2026 1-9月合計'
               }}
             </span>
           </div>
