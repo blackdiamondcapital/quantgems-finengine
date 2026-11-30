@@ -44,6 +44,8 @@ export function updatePageSeo(view) {
 
   document.title = seo.title
   setMeta('meta[name="description"]', 'content', seo.description)
+  setMeta('meta[name="application-name"]', 'content', seo.title)
+  setMeta('meta[property="og:site_name"]', 'content', seo.title)
   setMeta('meta[property="og:title"]', 'content', seo.title)
   setMeta('meta[property="og:description"]', 'content', seo.description)
   setMeta('meta[property="og:url"]', 'content', canonicalUrl)
