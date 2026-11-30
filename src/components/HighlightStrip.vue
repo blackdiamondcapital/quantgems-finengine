@@ -14,6 +14,7 @@ const tiles = computed(() => {
   const r = latestRatio.value || {}
   const grossMargin = h.gross_margin ?? r.gross_margin
   const roe = h.roe ?? r.roe
+  const interestCoverage = h.interest_coverage ?? r.interest_coverage
   const ratioSub = h.periodLabel || r.periodLabel || ''
   return [
     { k: '營收', v: formatMoney(h.revenue), sub: h.periodLabel || '' },
@@ -22,6 +23,7 @@ const tiles = computed(() => {
     { k: 'EPS', v: formatMoney(h.eps, { isEps: true }), sub: '基本' },
     { k: '毛利率', v: formatRatio('gross_margin', grossMargin), sub: ratioSub },
     { k: 'ROE', v: formatRatio('roe', roe), sub: ratioSub },
+    { k: '利息保障倍數', v: formatRatio('interest_coverage', interestCoverage), sub: ratioSub },
   ]
 })
 </script>
@@ -44,7 +46,7 @@ const tiles = computed(() => {
 <style scoped>
 .strip {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);

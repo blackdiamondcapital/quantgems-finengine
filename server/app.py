@@ -185,6 +185,11 @@ def enrich_highlight_ratios(hl: dict, ratio_row: Optional[dict] = None) -> dict:
     for key, val in computed.items():
         from_table = ratio_row.get(key) if same_period and ratio_row else None
         hl[key] = to_number(from_table) if from_table is not None else val
+    for key in ("roic", "interest_coverage", "current_ratio"):
+        from_table = ratio_row.get(key) if same_period and ratio_row else None
+        num = to_number(from_table)
+        if num is not None:
+            hl[key] = num
     return hl
 
 
@@ -417,6 +422,7 @@ def report_overview(code: str):
                 f"""
                 SELECT period, gross_margin, op_margin, net_margin, roa, roe,
                        debt_ratio, current_ratio, quick_ratio,
+                       roic, interest_coverage,
                        revenue, gross_profit, op_profit, net_profit, assets, equity
                 FROM {ratios_t}
                 WHERE symbol = %s OR symbol = %s

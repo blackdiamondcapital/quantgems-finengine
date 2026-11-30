@@ -57,7 +57,14 @@ const PRESET_DEFAULTS = {
     'Equity',
     'NetCashFlowsFromUsedInOperatingActivities',
   ],
-  ratios: ['gross_margin', 'roe', 'roic', 'free_cash_flow_margin', 'asset_turnover'],
+  ratios: [
+    'gross_margin',
+    'roe',
+    'roic',
+    'interest_coverage',
+    'free_cash_flow_margin',
+    'asset_turnover',
+  ],
 }
 
 const selectedKeys = ref([])
