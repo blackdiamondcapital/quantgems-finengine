@@ -1,6 +1,12 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { api } from '../api'
+
+function isIosTouchDevice() {
+  if (typeof navigator === 'undefined') return false
+  return /iPad|iPhone|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+}
 
 const emit = defineEmits(['select'])
 const props = defineProps({
@@ -12,6 +18,20 @@ const items = ref([])
 const open = ref(false)
 const loading = ref(false)
 let timer = null
+/** iOS 主畫面 PWA 首次聚焦常無法彈鍵盤；focus 時移除此屬性 */
+const iosReadonlyUntilFocus = ref(false)
+
+onMounted(() => {
+  iosReadonlyUntilFocus.value = isIosTouchDevice()
+})
+
+function onInputFocus(e) {
+  if (e?.target?.hasAttribute?.('readonly')) {
+    e.target.removeAttribute('readonly')
+    iosReadonlyUntilFocus.value = false
+  }
+  if (items.value.length > 0) open.value = true
+}
 
 watch(
   () => props.initial,
@@ -67,11 +87,17 @@ function onEnter() {
       <input
         id="symbol-q"
         v-model="q"
-        type="search"
+        type="text"
+        inputmode="search"
+        enterkeyhint="go"
         placeholder="代號或名稱，例如 2330 / 台積電"
         autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        :readonly="iosReadonlyUntilFocus"
         @input="onInput"
-        @focus="open = items.length > 0"
+        @focus="onInputFocus"
         @keydown.enter.prevent="onEnter"
       />
       <button class="cta" type="button" @click="onEnter">載入</button>
@@ -168,11 +194,18 @@ function onEnter() {
   font-size: 0.78rem;
 }
 
+.row input {
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+  font-size: 16px;
+}
+
 @media (max-width: 767px) {
   .row input {
-    min-height: 40px;
-    height: 40px;
-    font-size: 1rem;
+    min-height: 44px;
+    height: 44px;
     padding: 0 0.75rem;
   }
 
