@@ -1,40 +1,31 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { changeClass, changePct, formatMoney, formatRatio } from '../utils/format'
+import { computed } from 'vue'
+import { changePct, formatMoney, formatRatio } from '../utils/format'
 import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 
 const props = defineProps({
   payload: { type: Object, default: null },
   loading: { type: Boolean, default: false },
-  fieldTotal: { type: Number, default: null },
-  /** 手機：僅顯示重點科目，直到使用者展開全部 */
-  focusKeyAccounts: { type: Boolean, default: false },
-  /** 手機：更精簡科目清單（覆寫 emphasis） */
+  /** 手機：僅顯示精簡科目清單（無展開全部） */
   strictMobileFocus: { type: Boolean, default: false },
+  /** 手機：損益表不顯示「其他綜合損益」區（桌機仍顯示） */
+  hideOciSection: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-full'])
 
-const query = ref('')
-
 const periods = computed(() => props.payload?.periods || [])
-
-const totalFields = computed(
-  () => props.payload?.fieldTotal ?? props.fieldTotal ?? null,
-)
-
-const shownFields = computed(() => props.payload?.fieldShown ?? null)
 
 const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
-const keyAccountsOnly = computed(
-  () => props.focusKeyAccounts && !showAllFields.value,
-)
-
 const sections = computed(() => {
-  const q = query.value.trim().toLowerCase()
   let src = props.payload?.sections || []
-  if (keyAccountsOnly.value) {
+  if (props.hideOciSection) {
+    src = src.filter(
+      (sec) => sec.id !== 'oci' && sec.section !== '其他綜合損益',
+    )
+  }
+  if (props.strictMobileFocus) {
     const kind = props.payload?.kind || 'income'
     src = src
       .map((sec) => ({
@@ -47,22 +38,11 @@ const sections = computed(() => {
       }))
       .filter((sec) => sec.items.length)
   }
-  if (!q) return src
-
   return src
-    .map((sec) => ({
-      ...sec,
-      items: sec.items.filter(
-        (item) =>
-          item.label?.toLowerCase().includes(q) ||
-          item.key?.toLowerCase().includes(q),
-      ),
-    }))
-    .filter((sec) => sec.items.length)
 })
 
-const visibleCount = computed(() =>
-  sections.value.reduce((n, sec) => n + sec.items.length, 0),
+const canToggleFull = computed(
+  () => !props.strictMobileFocus && props.payload?.kind !== 'income',
 )
 
 function cell(item, periodValue) {
@@ -100,32 +80,9 @@ function formatDelta(item, periodValue) {
 
 <template>
   <div class="table-shell">
-    <div v-if="payload && !loading" class="toolbar">
-      <div class="counts muted">
-        <span v-if="keyAccountsOnly" class="counts-focus">重點科目 · {{ visibleCount }} 項</span>
-        <span v-else-if="shownFields != null && totalFields != null">
-          顯示 {{ query ? visibleCount : shownFields }} / {{ totalFields }} 科目
-        </span>
-        <span v-else-if="visibleCount">共 {{ visibleCount }} 科目</span>
-      </div>
+    <div v-if="payload && !loading && canToggleFull" class="toolbar">
       <div class="toolbar-actions">
-        <input
-          v-if="!keyAccountsOnly"
-          v-model="query"
-          class="search"
-          type="search"
-          placeholder="搜尋科目名稱或代碼…"
-          aria-label="搜尋科目"
-        />
-        <button
-          v-if="focusKeyAccounts"
-          type="button"
-          class="focus-toggle"
-          @click="emit('toggle-full', !showAllFields)"
-        >
-          {{ showAllFields ? '只看重點科目' : '查看更多科目' }}
-        </button>
-        <label v-else class="toggle-full">
+        <label class="toggle-full">
           <input
             type="checkbox"
             :checked="showAllFields"
@@ -138,7 +95,7 @@ function formatDelta(item, periodValue) {
 
     <div v-if="loading" class="state muted">讀取報表中…</div>
     <div v-else-if="!payload || !sections.length" class="state muted">
-      {{ query ? '找不到符合的科目' : '尚無此報表資料' }}
+      尚無此報表資料
     </div>
     <template v-else>
       <p class="scroll-hint muted">左右滑動查看更多期間</p>
@@ -170,7 +127,6 @@ function formatDelta(item, periodValue) {
             <tr
               v-for="item in sec.items"
               :key="item.key"
-              :class="{ emphasis: item.emphasis }"
             >
               <td class="sticky col-item">
                 <span class="label">{{ item.label }}</span>
@@ -179,10 +135,12 @@ function formatDelta(item, periodValue) {
                 v-for="p in periods"
                 :key="p.value"
                 class="col-num mono"
-                :class="changeClass(cell(item, p.value), cell(item, prevPeriodValue(p.value)))"
               >
                 <div class="val">{{ formatCell(item, cell(item, p.value), p.value) }}</div>
-                <div v-if="formatDelta(item, p.value)" class="delta">
+                <div
+                  v-if="formatDelta(item, p.value)"
+                  class="delta muted"
+                >
                   {{ formatDelta(item, p.value) }}
                 </div>
               </td>
@@ -214,31 +172,11 @@ function formatDelta(item, periodValue) {
   border-bottom: 1px solid rgba(232, 228, 220, 0.06);
 }
 
-.counts {
-  font-size: 0.82rem;
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-}
-
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-}
-
-.search {
-  min-width: min(280px, 100%);
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--line);
-  background: rgba(8, 10, 14, 0.85);
-  color: var(--paper);
-  font-size: 0.88rem;
-}
-
-.search:focus {
-  outline: none;
-  border-color: rgba(212, 175, 110, 0.45);
 }
 
 .toggle-full {
@@ -249,23 +187,6 @@ function formatDelta(item, periodValue) {
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
-}
-
-.focus-toggle {
-  flex-shrink: 0;
-  padding: 0.42rem 0.75rem;
-  border: 1px solid rgba(212, 175, 110, 0.45);
-  border-radius: 999px;
-  background: rgba(212, 175, 110, 0.1);
-  color: var(--aqua);
-  font-size: 0.82rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.counts-focus {
-  color: var(--aqua);
-  font-weight: 650;
 }
 
 .state {
@@ -309,7 +230,7 @@ thead th {
   top: 0;
   z-index: 2;
   background: #0c1524;
-  color: #c9a56a;
+  color: rgba(232, 228, 220, 0.72);
   font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -333,48 +254,42 @@ thead th {
   left: 0;
   z-index: 2;
   background: #080f1c;
-  color: rgba(232, 201, 138, 0.88);
+  color: rgba(232, 228, 220, 0.9);
 }
 
 thead .sticky {
   z-index: 3;
   background: #0c1524;
+  color: rgba(232, 228, 220, 0.72);
 }
 
 .col-num {
   text-align: right;
   min-width: 118px;
+  color: rgba(232, 228, 220, 0.92);
 }
 
 .section-row td {
   padding-top: 1rem;
-  border-bottom-color: rgba(212, 175, 110, 0.18);
+  border-bottom-color: rgba(232, 228, 220, 0.08);
 }
 
 .section-row .section-title {
-  color: rgba(232, 201, 138, 0.78);
-  font-family: var(--display);
-  font-size: 0.78rem;
-  letter-spacing: 0.2em;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   background: #0c1524;
 }
 
 .section-row .section-fill {
-  background: linear-gradient(90deg, rgba(212, 175, 110, 0.1), transparent 70%);
-}
-
-.emphasis .label {
-  color: var(--paper);
-  font-weight: 600;
-}
-
-.emphasis .val {
-  color: var(--brass);
-  font-weight: 600;
+  background: transparent;
 }
 
 .label {
   display: block;
+  color: rgba(232, 228, 220, 0.9);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -383,12 +298,8 @@ thead .sticky {
 
 .delta {
   font-size: 0.68rem;
-  opacity: 0.8;
   margin-top: 0.1rem;
 }
-
-.up .delta { color: var(--up); }
-.down .delta { color: var(--down); }
 
 .scroll-hint {
   display: none;
@@ -405,32 +316,11 @@ thead .sticky {
     padding: 0.7rem 0.75rem;
   }
 
-  .counts {
-    font-size: 0.76rem;
-  }
-
   .toolbar-actions {
     width: 100%;
     flex-direction: column;
     align-items: stretch;
     gap: 0.35rem;
-  }
-
-  .search {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    font-size: 1rem;
-  }
-
-  .toggle-full {
-    display: none;
-  }
-
-  .focus-toggle {
-    width: 100%;
-    min-height: 44px;
-    justify-content: center;
   }
 
   .scroller {
