@@ -8,6 +8,8 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   /** 手機：僅顯示精簡科目清單（無展開全部） */
   strictMobileFocus: { type: Boolean, default: false },
+  /** 手機：損益表不顯示「其他綜合損益」區（桌機仍顯示） */
+  hideOciSection: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-full'])
@@ -18,6 +20,11 @@ const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
 const sections = computed(() => {
   let src = props.payload?.sections || []
+  if (props.hideOciSection) {
+    src = src.filter(
+      (sec) => sec.id !== 'oci' && sec.section !== '其他綜合損益',
+    )
+  }
   if (props.strictMobileFocus) {
     const kind = props.payload?.kind || 'income'
     src = src
