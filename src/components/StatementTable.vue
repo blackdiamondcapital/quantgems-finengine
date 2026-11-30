@@ -33,7 +33,9 @@ const keyAccountsOnly = computed(
 
 const sections = computed(() => {
   const q = query.value.trim().toLowerCase()
-  let src = props.payload?.sections || []
+  let src = (props.payload?.sections || []).filter(
+    (sec) => sec.id !== 'oci' && sec.section !== '其他綜合損益',
+  )
   if (keyAccountsOnly.value) {
     const kind = props.payload?.kind || 'income'
     src = src

@@ -167,14 +167,21 @@ INCOME_SECTIONS = [
         "ProfitLossAttributableToNoncontrollingInterests",
         "BasicEarningsLossPerShareTotal", "DilutedEarningsLossPerShareTotal",
     }),
-    ("oci", "其他綜合損益", {
-        "OCIEquityInstruments", "EquityMethodOCINotReclassified", "OCINotReclassifiedTotal",
-        "ExchangeDifferencesOnTranslation", "EquityMethodOCIReclassified",
-        "OCIReclassifiedTotal", "OtherComprehensiveIncomeTotal", "ComprehensiveIncome",
-        "ComprehensiveIncomeAttributableToOwnersOfParent",
-        "ComprehensiveIncomeAttributableToNoncontrollingInterests",
-    }),
 ]
+
+# 損益表不顯示「其他綜合損益」區塊（避免落入「其他科目」）
+INCOME_OCI_EXCLUDE_KEYS = frozenset({
+    "OCIEquityInstruments",
+    "EquityMethodOCINotReclassified",
+    "OCINotReclassifiedTotal",
+    "ExchangeDifferencesOnTranslation",
+    "EquityMethodOCIReclassified",
+    "OCIReclassifiedTotal",
+    "OtherComprehensiveIncomeTotal",
+    "ComprehensiveIncome",
+    "ComprehensiveIncomeAttributableToOwnersOfParent",
+    "ComprehensiveIncomeAttributableToNoncontrollingInterests",
+})
 
 CASHFLOW_SECTIONS = [
     ("op", "營業活動", {
@@ -296,6 +303,8 @@ def section_plan(kind: str, columns: list[str]) -> list[tuple[str, str, list[str
         return [(sid, titles[sid], buckets[sid]) for sid, _ in BALANCE_SECTION_DEFS if buckets[sid]]
 
     section_defs = INCOME_SECTIONS if kind == "income" else CASHFLOW_SECTIONS
+    if kind == "income":
+        columns = [c for c in columns if c not in INCOME_OCI_EXCLUDE_KEYS]
     assigned: set[str] = set()
     sections: list[tuple[str, str, list[str]]] = []
 

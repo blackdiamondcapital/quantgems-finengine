@@ -29,17 +29,6 @@ INCOME_GROUPS = [
             "DilutedEarningsLossPerShareTotal",
         ],
     },
-    {
-        "id": "oci",
-        "title": "其他綜合損益",
-        "keys": [
-            "OCIEquityInstruments",
-            "OCINotReclassifiedTotal",
-            "OCIReclassifiedTotal",
-            "OtherComprehensiveIncomeTotal",
-            "ComprehensiveIncome",
-        ],
-    },
 ]
 
 BALANCE_GROUPS = [
