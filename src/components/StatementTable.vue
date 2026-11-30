@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { changePct, formatMoney, formatRatio } from '../utils/format'
+import { displayPeriodLabel } from '../utils/periodLabel'
 import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 
 const props = defineProps({
@@ -10,11 +11,22 @@ const props = defineProps({
   strictMobileFocus: { type: Boolean, default: false },
   /** 手機：損益表不顯示「其他綜合損益」區（桌機仍顯示） */
   hideOciSection: { type: Boolean, default: false },
+  /** 損益表：數字單色、不顯示 QoQ % */
+  flatNumbers: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-full'])
 
-const periods = computed(() => props.payload?.periods || [])
+const periods = computed(() => {
+  const list = props.payload?.periods || []
+  const cumulative =
+    props.payload?.kind === 'income' &&
+    props.payload?.incomeBasis === 'cumulative'
+  return list.map((p) => ({
+    ...p,
+    label: displayPeriodLabel(p.value, p.label, { cumulative }),
+  }))
+})
 
 const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
@@ -79,7 +91,7 @@ function formatDelta(item, periodValue) {
 </script>
 
 <template>
-  <div class="table-shell">
+  <div class="table-shell" :class="{ 'table-shell--mono': flatNumbers }">
     <div v-if="payload && !loading && canToggleFull" class="toolbar">
       <div class="toolbar-actions">
         <label class="toggle-full">
@@ -138,8 +150,8 @@ function formatDelta(item, periodValue) {
               >
                 <div class="val">{{ formatCell(item, cell(item, p.value), p.value) }}</div>
                 <div
-                  v-if="formatDelta(item, p.value)"
-                  class="delta muted"
+                  v-if="!flatNumbers && formatDelta(item, p.value)"
+                  class="delta"
                 >
                   {{ formatDelta(item, p.value) }}
                 </div>
@@ -156,6 +168,8 @@ function formatDelta(item, periodValue) {
 
 <style scoped>
 .table-shell {
+  --stmt-gold: #c9a56a;
+  --stmt-gold-soft: rgba(232, 201, 138, 0.92);
   border: 1px solid var(--line);
   background: rgba(10, 12, 18, 0.55);
   min-height: 280px;
@@ -230,7 +244,7 @@ thead th {
   top: 0;
   z-index: 2;
   background: #0c1524;
-  color: rgba(232, 228, 220, 0.72);
+  color: var(--stmt-gold);
   font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -254,19 +268,31 @@ thead th {
   left: 0;
   z-index: 2;
   background: #080f1c;
-  color: rgba(232, 228, 220, 0.9);
+  color: var(--stmt-gold-soft);
 }
 
 thead .sticky {
   z-index: 3;
   background: #0c1524;
-  color: rgba(232, 228, 220, 0.72);
+  color: var(--stmt-gold);
 }
 
 .col-num {
   text-align: right;
   min-width: 118px;
+}
+
+thead th.col-num {
+  color: var(--stmt-gold);
+  font-weight: 650;
+}
+
+tbody td.col-num {
   color: rgba(232, 228, 220, 0.92);
+}
+
+.table-shell--mono tbody td.col-num {
+  color: var(--stmt-ink);
 }
 
 .section-row td {
@@ -289,7 +315,7 @@ thead .sticky {
 
 .label {
   display: block;
-  color: rgba(232, 228, 220, 0.9);
+  color: var(--stmt-gold-soft);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -299,6 +325,16 @@ thead .sticky {
 .delta {
   font-size: 0.68rem;
   margin-top: 0.1rem;
+  color: inherit;
+}
+
+.table-shell--mono {
+  --stmt-ink: rgba(232, 228, 220, 0.9);
+}
+
+.table-shell--mono .section-row .section-title {
+  color: rgba(201, 165, 106, 0.72);
+  font-weight: 500;
 }
 
 .scroll-hint {
