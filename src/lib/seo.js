@@ -3,17 +3,17 @@ const SITE_URL = 'https://fs.quantgems.com'
 const PAGE_SEO = {
   landing: {
     path: '/',
-    title: 'QuantGems® 財報引擎｜快速看懂台股財報與基本面選股',
+    title: '台股財報查詢',
     description: '一站掌握台股損益表、資產負債表、現金流量與關鍵財務比率；快速比較單季與累計趨勢，找出值得深入研究的公司。',
   },
   engine: {
     path: '/financial-statements',
-    title: '台股財報查詢與多期比較｜QuantGems® 財報引擎',
+    title: '台股財報查詢',
     description: '查詢上市櫃公司損益表、資產負債表、現金流量表與財務比率，以表格及趨勢圖比較單季、累計與多期財報變化。',
   },
   screener: {
     path: '/financial-screener',
-    title: '台股基本面選股｜ROE、毛利率與財務比率篩選｜QuantGems®',
+    title: '台股基本面選股',
     description: '依市場、產業、ROE、ROA、毛利率、負債比、流動比、本益比與殖利率等條件篩選台股，快速建立基本面研究清單。',
   },
 }
