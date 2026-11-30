@@ -71,6 +71,15 @@ function formatDelta(item, periodValue) {
   return `${d > 0 ? '+' : ''}${d.toFixed(1)}%`
 }
 
+function rowEmphasis(item) {
+  if (props.payload?.kind === 'income' && showAllFields.value) return false
+  return Boolean(item.emphasis)
+}
+
+function deltaTrendClass(item, periodValue) {
+  return changeClass(cell(item, periodValue), cell(item, prevPeriodValue(periodValue)))
+}
+
 </script>
 
 <template>
@@ -122,7 +131,7 @@ function formatDelta(item, periodValue) {
             <tr
               v-for="item in sec.items"
               :key="item.key"
-              :class="{ emphasis: item.emphasis }"
+              :class="{ emphasis: rowEmphasis(item) }"
             >
               <td class="sticky col-item">
                 <span class="label">{{ item.label }}</span>
@@ -131,10 +140,13 @@ function formatDelta(item, periodValue) {
                 v-for="p in periods"
                 :key="p.value"
                 class="col-num mono"
-                :class="changeClass(cell(item, p.value), cell(item, prevPeriodValue(p.value)))"
               >
                 <div class="val">{{ formatCell(item, cell(item, p.value), p.value) }}</div>
-                <div v-if="formatDelta(item, p.value)" class="delta">
+                <div
+                  v-if="formatDelta(item, p.value)"
+                  class="delta"
+                  :class="deltaTrendClass(item, p.value)"
+                >
                   {{ formatDelta(item, p.value) }}
                 </div>
               </td>
@@ -248,17 +260,19 @@ thead th {
   left: 0;
   z-index: 2;
   background: #080f1c;
-  color: rgba(232, 201, 138, 0.88);
+  color: rgba(232, 228, 220, 0.9);
 }
 
 thead .sticky {
   z-index: 3;
   background: #0c1524;
+  color: rgba(232, 201, 138, 0.88);
 }
 
 .col-num {
   text-align: right;
   min-width: 118px;
+  color: rgba(232, 228, 220, 0.92);
 }
 
 .section-row td {
@@ -267,15 +281,16 @@ thead .sticky {
 }
 
 .section-row .section-title {
-  color: rgba(232, 201, 138, 0.78);
-  font-family: var(--display);
-  font-size: 0.78rem;
-  letter-spacing: 0.2em;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   background: #0c1524;
 }
 
 .section-row .section-fill {
-  background: linear-gradient(90deg, rgba(212, 175, 110, 0.1), transparent 70%);
+  background: transparent;
 }
 
 .emphasis .label {
@@ -284,8 +299,7 @@ thead .sticky {
 }
 
 .emphasis .val {
-  color: var(--brass);
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .label {
@@ -298,12 +312,17 @@ thead .sticky {
 
 .delta {
   font-size: 0.68rem;
-  opacity: 0.8;
   margin-top: 0.1rem;
+  color: var(--muted);
 }
 
-.up .delta { color: var(--up); }
-.down .delta { color: var(--down); }
+.delta.up {
+  color: var(--up);
+}
+
+.delta.down {
+  color: var(--down);
+}
 
 .scroll-hint {
   display: none;
