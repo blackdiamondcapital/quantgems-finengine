@@ -191,20 +191,6 @@ onBeforeUnmount(() => {
     <header class="bar" :class="{ 'bar--mobile': isMobileUi }">
       <template v-if="isMobileUi">
         <p class="mobile-head__kicker">台股財報查詢</p>
-        <div class="brand-line brand-line--mobile">
-          <img
-            class="brand-icon"
-            src="/quantgems-finengine-icon.png"
-            alt=""
-            width="28"
-            height="28"
-            decoding="async"
-          />
-          <span class="brand-title">
-            <span class="brand-title__name">QuantGems®</span>
-            <span class="brand-title__tag">財報引擎</span>
-          </span>
-        </div>
       </template>
       <template v-else>
         <div class="bar-nav">
@@ -697,7 +683,8 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.65rem;
+  justify-content: flex-end;
+  gap: 0.5rem;
   margin-bottom: 0.85rem;
   padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--line);
@@ -721,28 +708,12 @@ h1 {
   border-radius: 8px;
 }
 
-.brand-line--mobile {
-  flex: 1 1 auto;
-  min-width: 0;
+.bar--mobile .mobile-head__kicker {
+  flex: 1 1 100%;
 }
 
 .bar--mobile .bar-actions {
-  margin-left: auto;
-}
-
-.bar--mobile .brand-title {
-  font-size: 1rem;
-  gap: 6px;
-}
-
-.bar--mobile .brand-title__name {
-  display: inline;
-  font-size: 0.88rem;
-  color: var(--ivory-bright);
-}
-
-.bar--mobile .brand-title__tag {
-  color: var(--gold-soft);
+  margin-left: 0;
 }
 
 @media (max-width: 767px) {
