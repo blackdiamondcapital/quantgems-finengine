@@ -366,6 +366,7 @@ onBeforeUnmount(() => {
           v-if="kind === 'income' && overview?.highlight"
           :highlight="overview.highlight"
           :ratios="overview.ratios"
+          :compact="isMobileUi"
         />
         <p
           v-if="isMobileUi && kind !== 'income'"

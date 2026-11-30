@@ -5,6 +5,8 @@ import { formatRatio } from '../utils/format'
 const props = defineProps({
   highlight: { type: Object, default: null },
   ratios: { type: Array, default: () => [] },
+  /** 手機損益：只顯示利息保障倍數 */
+  compact: { type: Boolean, default: false },
 })
 
 const latestRatio = computed(() => props.ratios?.[0] || null)
@@ -13,11 +15,15 @@ const items = computed(() => {
   const h = props.highlight || {}
   const r = latestRatio.value || {}
   const sub = h.periodLabel || r.periodLabel || ''
-  return [
+  const defs = [
     { k: 'ROIC', key: 'roic', v: h.roic ?? r.roic },
     { k: '利息保障倍數', key: 'interest_coverage', v: h.interest_coverage ?? r.interest_coverage },
     { k: '流動比率', key: 'current_ratio', v: h.current_ratio ?? r.current_ratio },
-  ].map((item) => ({
+  ]
+  const list = props.compact
+    ? defs.filter((d) => d.key === 'interest_coverage')
+    : defs
+  return list.map((item) => ({
     ...item,
     display: formatRatio(item.key, item.v),
     sub,
@@ -26,7 +32,7 @@ const items = computed(() => {
 </script>
 
 <template>
-  <div v-if="highlight" class="peek">
+  <div v-if="highlight" class="peek" :class="{ 'peek--compact': compact }">
     <div v-for="item in items" :key="item.k" class="chip">
       <span class="chip-k">{{ item.k }}</span>
       <span class="chip-v">{{ item.display }}</span>
@@ -36,6 +42,10 @@ const items = computed(() => {
 </template>
 
 <style scoped>
+.peek--compact {
+  grid-template-columns: 1fr;
+}
+
 .peek {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
