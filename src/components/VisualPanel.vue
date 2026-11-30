@@ -60,7 +60,6 @@ const PRESET_DEFAULTS = {
   ratios: ['gross_margin', 'roe', 'roic', 'free_cash_flow_margin', 'asset_turnover'],
 }
 
-const query = ref('')
 const selectedKeys = ref([])
 const el = ref(null)
 let chart = null
@@ -71,16 +70,9 @@ const periods = computed(() => {
 })
 
 const fieldGroups = computed(() => {
-  const q = query.value.trim().toLowerCase()
   const groups = []
   for (const sec of props.payload?.sections || []) {
-    const items = (sec.items || []).filter((item) => {
-      if (!q) return true
-      return (
-        item.label?.toLowerCase().includes(q) ||
-        item.key?.toLowerCase().includes(q)
-      )
-    })
+    const items = sec.items || []
     if (items.length) {
       groups.push({
         id: sec.id,
@@ -378,14 +370,6 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <input
-        v-model="query"
-        class="search"
-        type="search"
-        placeholder="搜尋科目…"
-        aria-label="搜尋科目"
-      />
-
       <div class="menu-actions">
         <button type="button" class="link-btn" @click="clearSelection">清除選取</button>
       </div>
@@ -393,7 +377,7 @@ onBeforeUnmount(() => {
       <div class="menu-scroll">
         <div v-if="loading" class="menu-empty muted">載入科目中…</div>
         <div v-else-if="!fieldGroups.length" class="menu-empty muted">
-          {{ query ? '找不到符合的科目' : '尚無科目' }}
+          尚無科目
         </div>
         <template v-else>
           <section v-for="sec in fieldGroups" :key="sec.id" class="field-section">
