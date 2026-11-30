@@ -158,6 +158,8 @@ function formatDelta(item, periodValue) {
 
 <style scoped>
 .table-shell {
+  --stmt-gold: #c9a56a;
+  --stmt-gold-soft: rgba(232, 201, 138, 0.92);
   border: 1px solid var(--line);
   background: rgba(10, 12, 18, 0.55);
   min-height: 280px;
@@ -232,7 +234,7 @@ thead th {
   top: 0;
   z-index: 2;
   background: #0c1524;
-  color: rgba(232, 228, 220, 0.72);
+  color: var(--stmt-gold);
   font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -256,13 +258,13 @@ thead th {
   left: 0;
   z-index: 2;
   background: #080f1c;
-  color: rgba(232, 228, 220, 0.9);
+  color: var(--stmt-gold-soft);
 }
 
 thead .sticky {
   z-index: 3;
   background: #0c1524;
-  color: rgba(232, 228, 220, 0.72);
+  color: var(--stmt-gold);
 }
 
 .col-num {
@@ -291,7 +293,7 @@ thead .sticky {
 
 .label {
   display: block;
-  color: rgba(232, 228, 220, 0.9);
+  color: var(--stmt-gold-soft);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -308,15 +310,12 @@ thead .sticky {
   --stmt-ink: rgba(232, 228, 220, 0.9);
 }
 
-.table-shell--mono thead th,
-.table-shell--mono .sticky,
-.table-shell--mono .label,
-.table-shell--mono .col-num,
-.table-shell--mono .section-row .section-title {
+.table-shell--mono .col-num {
   color: var(--stmt-ink);
 }
 
 .table-shell--mono .section-row .section-title {
+  color: rgba(201, 165, 106, 0.72);
   font-weight: 500;
 }
 
