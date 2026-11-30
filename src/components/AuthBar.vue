@@ -118,6 +118,11 @@ a.btn-auth {
 }
 
 @media (max-width: 767px) {
+  .plan-pill,
+  .btn-auth.subscribe {
+    display: none;
+  }
+
   .auth-user {
     max-width: 7.5rem;
   }

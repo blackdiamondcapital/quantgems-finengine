@@ -39,16 +39,17 @@ const tabDefs = [
   { id: 'combined', label: '綜合報表', short: '綜合' },
 ]
 
-const tabs = computed(() =>
-  tabDefs.map((t) => ({
+const tabs = computed(() => {
+  const defs = isMobileUi.value ? tabDefs.filter((t) => t.id !== 'combined') : tabDefs
+  return defs.map((t) => ({
     ...t,
     count: fieldMeta.value?.fieldCounts?.[t.id] ?? null,
-  })),
-)
+  }))
+})
 
 const statementLimit = computed(() => {
   if (viewMode.value === 'visual') return 12
-  if (isMobileUi.value) return 4
+  if (isMobileUi.value) return 3
   return 8
 })
 const statementFull = computed(
@@ -156,6 +157,7 @@ function syncMobileUi() {
     mobileToolsOpen.value = false
     return
   }
+  if (kind.value === 'combined') kind.value = 'income'
   if (viewMode.value === 'visual') {
     viewMode.value = 'table'
     loadStatement()
@@ -210,7 +212,12 @@ onBeforeUnmount(() => {
       </div>
       <div class="spacer" />
       <div class="bar-actions">
-        <button class="btn-screener" type="button" @click="$emit('goto-screener')">
+        <button
+          v-if="!isMobileUi"
+          class="btn-screener"
+          type="button"
+          @click="$emit('goto-screener')"
+        >
           <span class="btn-screener__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6L4 5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
@@ -218,7 +225,6 @@ onBeforeUnmount(() => {
             </svg>
           </span>
           <span class="btn-screener__label">選股</span>
-          <span class="btn-screener__pro">Pro</span>
         </button>
         <AuthBar />
       </div>
@@ -336,7 +342,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <p v-if="isMobileUi" class="mobile-table-hint muted">
-          預設只顯示重點科目（營收、利益、現金流、常用比率等）；可點「查看更多科目」。左右滑動看各期。
+          手機僅顯示核心科目；需要細項可點「查看更多科目」。左右滑動看各期。
         </p>
         <StatementTable
           v-if="viewMode === 'table'"
@@ -344,6 +350,7 @@ onBeforeUnmount(() => {
           :loading="loadingStatement || loadingOverview"
           :field-total="fieldMeta?.fieldCounts?.[kind]"
           :focus-key-accounts="isMobileUi"
+          :strict-mobile-focus="isMobileUi"
           @toggle-full="onToggleFull"
         />
         <VisualPanel
@@ -484,18 +491,6 @@ onBeforeUnmount(() => {
 .btn-screener__label {
   position: relative;
   z-index: 1;
-}
-
-.btn-screener__pro {
-  position: relative;
-  z-index: 1;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.08rem 0.32rem;
-  border-radius: 999px;
-  color: #041311;
-  background: linear-gradient(135deg, var(--brass), #e8c9a0);
 }
 
 .btn-screener:hover:not(:disabled) {
@@ -734,11 +729,6 @@ h1 {
   .btn-screener__icon svg {
     width: 0.7rem;
     height: 0.7rem;
-  }
-
-  .btn-screener__pro {
-    font-size: 0.58rem;
-    padding: 0.06rem 0.26rem;
   }
 
   .search-block {

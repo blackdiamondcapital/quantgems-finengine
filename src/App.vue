@@ -3,6 +3,7 @@ import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vu
 import { api } from './api'
 import { useAuth } from './lib/auth'
 import { pagePath, resolveViewFromLocation, updatePageSeo } from './lib/seo'
+import { MOBILE_MQ, useMobileUi } from './composables/useMobileUi'
 import LandingHero from './components/LandingHero.vue'
 import PwaInstallPrompt from './components/PwaInstallPrompt.vue'
 
@@ -27,6 +28,8 @@ if (typeof window !== 'undefined') {
   }
 }
 
+const { isMobileUi, syncMobileUi } = useMobileUi()
+
 const view = ref(initialView)
 const stats = ref(null)
 const ready = ref(false)
@@ -44,10 +47,19 @@ watch(view, updatePageSeo, { immediate: true })
 
 function handlePopState() {
   view.value = resolveViewFromLocation()
+  redirectScreenerOffMobile()
+}
+
+function redirectScreenerOffMobile() {
+  syncMobileUi()
+  if (isMobileUi.value && view.value === 'screener') {
+    navigate('engine', { replace: true })
+  }
 }
 
 onMounted(async () => {
   window.addEventListener('popstate', handlePopState)
+  redirectScreenerOffMobile()
 
   const oauth = consumeOAuthCallbackFromUrl()
   if (oauth.error) {
@@ -88,6 +100,10 @@ function enter() {
 }
 
 function openScreener() {
+  if (typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches) {
+    navigate('engine')
+    return
+  }
   navigate('screener')
 }
 
