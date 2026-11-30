@@ -166,12 +166,6 @@ function formatDelta(item, periodValue) {
   border-bottom: 1px solid rgba(232, 228, 220, 0.06);
 }
 
-.counts {
-  font-size: 0.82rem;
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-}
-
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -324,10 +318,6 @@ thead .sticky {
 
   .toolbar {
     padding: 0.7rem 0.75rem;
-  }
-
-  .counts {
-    font-size: 0.76rem;
   }
 
   .toolbar-actions {
