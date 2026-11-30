@@ -718,9 +718,13 @@ onMounted(async () => {
         <input
           v-model="resultKeyword"
           class="result-search"
-          type="search"
+          type="text"
+          inputmode="search"
           placeholder="本頁篩選代號／名稱"
           enterkeyhint="search"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
         />
         <button
           type="button"
