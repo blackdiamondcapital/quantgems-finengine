@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
             <span v-if="selectedFields.length">{{ selectedFields.map((f) => f.label).join('、') }}</span>
             <span v-else>請從左側勾選科目</span>
             <span v-if="kind === 'income' || kind === 'combined' || kind === 'ratios'">
-              · {{ incomeBasis === 'cumulative' ? '年初至今' : '單季' }}
+              · {{ incomeBasis === 'cumulative' ? '累計' : '單季' }}
             </span>
             <span v-if="periods.length"> · {{ periods.length }} 期</span>
           </p>
