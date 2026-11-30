@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
         </a>
         <a href="#capabilities">核心能力</a>
         <a href="#workflow">解讀流程</a>
-        <button type="button" :disabled="!ready" @click="$emit('goto-screener')">財務選股</button>
+        <button type="button" class="screener-entry--desktop" :disabled="!ready" @click="$emit('goto-screener')">財務選股</button>
         <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
       </nav>
     </header>
@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
           <button class="cta with-arrow" type="button" :disabled="!ready" @click="$emit('enter')">
             進入引擎 <span class="arrow">→</span>
           </button>
-          <button class="ghost" type="button" :disabled="!ready" @click="$emit('goto-screener')">
+          <button class="ghost screener-entry--desktop" type="button" :disabled="!ready" @click="$emit('goto-screener')">
             財務選股
           </button>
           <button class="ghost" type="button" :disabled="!ready" @click="$emit('enter')">
@@ -1190,6 +1190,10 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 767px) {
+  .screener-entry--desktop {
+    display: none !important;
+  }
+
   .topbar {
     gap: 0.5rem;
     align-items: flex-start;

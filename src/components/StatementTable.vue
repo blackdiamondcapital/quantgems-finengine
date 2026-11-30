@@ -1,13 +1,16 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { changeClass, changePct, formatMoney, formatRatio } from '../utils/format'
+import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 
 const props = defineProps({
   payload: { type: Object, default: null },
   loading: { type: Boolean, default: false },
   fieldTotal: { type: Number, default: null },
-  /** 手機：僅顯示 emphasis 重點科目，直到使用者展開全部 */
+  /** 手機：僅顯示重點科目，直到使用者展開全部 */
   focusKeyAccounts: { type: Boolean, default: false },
+  /** 手機：更精簡科目清單（覆寫 emphasis） */
+  strictMobileFocus: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-full'])
@@ -32,10 +35,15 @@ const sections = computed(() => {
   const q = query.value.trim().toLowerCase()
   let src = props.payload?.sections || []
   if (keyAccountsOnly.value) {
+    const kind = props.payload?.kind || 'income'
     src = src
       .map((sec) => ({
         ...sec,
-        items: (sec.items || []).filter((item) => item.emphasis),
+        items: (sec.items || []).filter((item) =>
+          props.strictMobileFocus
+            ? isMobileEssentialKey(kind, item.key)
+            : item.emphasis,
+        ),
       }))
       .filter((sec) => sec.items.length)
   }
@@ -102,6 +110,7 @@ function formatDelta(item, periodValue) {
       </div>
       <div class="toolbar-actions">
         <input
+          v-if="!keyAccountsOnly"
           v-model="query"
           class="search"
           type="search"
