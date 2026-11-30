@@ -344,7 +344,6 @@ onBeforeUnmount(() => {
           v-if="viewMode === 'table'"
           :payload="statement"
           :loading="loadingStatement || loadingOverview"
-          :field-total="fieldMeta?.fieldCounts?.[kind]"
           :strict-mobile-focus="isMobileUi && kind !== 'income'"
           @toggle-full="onToggleFull"
         />

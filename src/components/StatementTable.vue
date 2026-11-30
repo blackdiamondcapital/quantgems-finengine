@@ -6,7 +6,6 @@ import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 const props = defineProps({
   payload: { type: Object, default: null },
   loading: { type: Boolean, default: false },
-  fieldTotal: { type: Number, default: null },
   /** 手機：僅顯示精簡科目清單（無展開全部） */
   strictMobileFocus: { type: Boolean, default: false },
 })
@@ -14,12 +13,6 @@ const props = defineProps({
 const emit = defineEmits(['toggle-full'])
 
 const periods = computed(() => props.payload?.periods || [])
-
-const totalFields = computed(
-  () => props.payload?.fieldTotal ?? props.fieldTotal ?? null,
-)
-
-const shownFields = computed(() => props.payload?.fieldShown ?? null)
 
 const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
@@ -42,10 +35,6 @@ const sections = computed(() => {
   }
   return src
 })
-
-const visibleCount = computed(() =>
-  sections.value.reduce((n, sec) => n + sec.items.length, 0),
-)
 
 const canToggleFull = computed(
   () => !props.strictMobileFocus && props.payload?.kind !== 'income',
@@ -86,14 +75,8 @@ function formatDelta(item, periodValue) {
 
 <template>
   <div class="table-shell">
-    <div v-if="payload && !loading" class="toolbar">
-      <div class="counts muted">
-        <span v-if="shownFields != null && totalFields != null && !strictMobileFocus">
-          顯示 {{ shownFields }} / {{ totalFields }} 科目
-        </span>
-        <span v-else-if="visibleCount">共 {{ visibleCount }} 科目</span>
-      </div>
-      <div v-if="canToggleFull" class="toolbar-actions">
+    <div v-if="payload && !loading && canToggleFull" class="toolbar">
+      <div class="toolbar-actions">
         <label class="toggle-full">
           <input
             type="checkbox"
