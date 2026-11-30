@@ -45,6 +45,10 @@ const visibleCount = computed(() =>
   sections.value.reduce((n, sec) => n + sec.items.length, 0),
 )
 
+const canToggleFull = computed(
+  () => !props.strictMobileFocus && props.payload?.kind !== 'income',
+)
+
 function cell(item, periodValue) {
   return item.values?.[periodValue]
 }
@@ -87,7 +91,7 @@ function formatDelta(item, periodValue) {
         </span>
         <span v-else-if="visibleCount">共 {{ visibleCount }} 科目</span>
       </div>
-      <div v-if="!strictMobileFocus" class="toolbar-actions">
+      <div v-if="canToggleFull" class="toolbar-actions">
         <label class="toggle-full">
           <input
             type="checkbox"

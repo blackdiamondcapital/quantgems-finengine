@@ -52,11 +52,11 @@ const statementLimit = computed(() => {
   if (isMobileUi.value) return 3
   return 8
 })
-const statementFull = computed(
-  () =>
-    viewMode.value === 'visual' ||
-    (!isMobileUi.value && showAllFields.value),
-)
+const statementFull = computed(() => {
+  if (viewMode.value === 'visual') return true
+  if (kind.value === 'income') return true
+  return !isMobileUi.value && showAllFields.value
+})
 
 async function loadMeta() {
   try {
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
           :payload="statement"
           :loading="loadingStatement || loadingOverview"
           :field-total="fieldMeta?.fieldCounts?.[kind]"
-          :strict-mobile-focus="isMobileUi"
+          :strict-mobile-focus="isMobileUi && kind !== 'income'"
           @toggle-full="onToggleFull"
         />
         <VisualPanel
