@@ -188,30 +188,49 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="engine">
-    <header class="bar">
-      <div class="bar-nav">
-        <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
-          <span class="home-link__full">QuantGems® 主站</span>
-          <span class="home-link__short">主站</span>
-        </a>
-        <span class="nav-sep" aria-hidden="true">·</span>
-        <button class="nav-back" type="button" @click="$emit('back')">← 首頁</button>
-      </div>
-      <div class="brand-line">
-        <img
-          class="brand-icon"
-          src="/quantgems-finengine-icon.png"
-          alt="QuantGems 財報引擎"
-          width="30"
-          height="30"
-          decoding="async"
-        />
-        <span class="brand-title">
-          <span class="brand-title__name">QuantGems®</span>
-          <span class="brand-title__tag">財報引擎</span>
-        </span>
-      </div>
-      <div class="spacer" />
+    <header class="bar" :class="{ 'bar--mobile': isMobileUi }">
+      <template v-if="isMobileUi">
+        <p class="mobile-head__kicker">台股財報查詢</p>
+        <div class="brand-line brand-line--mobile">
+          <img
+            class="brand-icon"
+            src="/quantgems-finengine-icon.png"
+            alt=""
+            width="28"
+            height="28"
+            decoding="async"
+          />
+          <span class="brand-title">
+            <span class="brand-title__name">QuantGems®</span>
+            <span class="brand-title__tag">財報引擎</span>
+          </span>
+        </div>
+      </template>
+      <template v-else>
+        <div class="bar-nav">
+          <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
+            <span class="home-link__full">QuantGems® 主站</span>
+            <span class="home-link__short">主站</span>
+          </a>
+          <span class="nav-sep" aria-hidden="true">·</span>
+          <button class="nav-back" type="button" @click="$emit('back')">← 首頁</button>
+        </div>
+        <div class="brand-line">
+          <img
+            class="brand-icon"
+            src="/quantgems-finengine-icon.png"
+            alt="QuantGems 財報引擎"
+            width="30"
+            height="30"
+            decoding="async"
+          />
+          <span class="brand-title">
+            <span class="brand-title__name">QuantGems®</span>
+            <span class="brand-title__tag">財報引擎</span>
+          </span>
+        </div>
+        <div class="spacer" />
+      </template>
       <div class="bar-actions">
         <button
           v-if="!isMobileUi"
@@ -674,8 +693,60 @@ h1 {
   }
 }
 
+.bar--mobile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-head__kicker {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 110, 0.16),
+    rgba(212, 175, 110, 0.05)
+  );
+  border: 1px solid rgba(212, 175, 110, 0.22);
+  border-radius: 8px;
+}
+
+.brand-line--mobile {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bar--mobile .bar-actions {
+  margin-left: auto;
+}
+
+.bar--mobile .brand-title {
+  font-size: 1rem;
+  gap: 6px;
+}
+
+.bar--mobile .brand-title__name {
+  display: inline;
+  font-size: 0.88rem;
+  color: var(--ivory-bright);
+}
+
+.bar--mobile .brand-title__tag {
+  color: var(--gold-soft);
+}
+
 @media (max-width: 767px) {
-  .bar {
+  .bar:not(.bar--mobile) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -690,36 +761,14 @@ h1 {
 
   .spacer { display: none; }
 
-  .brand-line {
-    grid-area: brand;
-  }
-
-  .bar-actions {
-    grid-area: actions;
-    margin-left: 0;
-    justify-content: flex-end;
-    gap: 0.4rem;
-  }
-
-  .bar-nav {
-    grid-area: nav;
-    width: auto;
-    gap: 0.2rem;
-    padding-top: 0;
-  }
-
-  .brand-title {
-    font-size: 1.12rem;
-    white-space: nowrap;
-    gap: 6px;
-  }
-
-  .brand-title__name { display: none; }
-
   .brand-icon {
     width: 32px;
     height: 32px;
     border-radius: 8px;
+  }
+
+  .search-block :deep(.label) {
+    display: none;
   }
 
   .btn-screener {

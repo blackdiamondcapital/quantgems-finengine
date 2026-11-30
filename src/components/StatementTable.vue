@@ -270,7 +270,19 @@ thead .sticky {
 .col-num {
   text-align: right;
   min-width: 118px;
+}
+
+thead th.col-num {
+  color: var(--stmt-gold);
+  font-weight: 650;
+}
+
+tbody td.col-num {
   color: rgba(232, 228, 220, 0.92);
+}
+
+.table-shell--mono tbody td.col-num {
+  color: var(--stmt-ink);
 }
 
 .section-row td {
@@ -308,10 +320,6 @@ thead .sticky {
 
 .table-shell--mono {
   --stmt-ink: rgba(232, 228, 220, 0.9);
-}
-
-.table-shell--mono .col-num {
-  color: var(--stmt-ink);
 }
 
 .table-shell--mono .section-row .section-title {
