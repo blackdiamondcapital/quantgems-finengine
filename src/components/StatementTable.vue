@@ -109,6 +109,7 @@ function formatDelta(item, periodValue) {
       {{ query ? '找不到符合的科目' : '尚無此報表資料' }}
     </div>
     <template v-else>
+      <p class="scroll-hint muted">左右滑動查看更多期間</p>
       <div class="scroller-wrap">
         <div class="scroller">
       <table>
@@ -340,13 +341,30 @@ thead .sticky {
 .up .delta { color: var(--up); }
 .down .delta { color: var(--down); }
 
+.scroll-hint {
+  display: none;
+}
+
 @media (max-width: 767px) {
+  .scroll-hint {
+    display: block;
+    margin: 0 0.75rem 0.45rem;
+    font-size: 0.76rem;
+  }
+
   .toolbar {
     padding: 0.7rem 0.75rem;
   }
 
+  .counts {
+    font-size: 0.76rem;
+  }
+
   .toolbar-actions {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
   }
 
   .search {
@@ -357,7 +375,7 @@ thead .sticky {
   }
 
   .toggle-full {
-    min-height: 40px;
+    display: none;
   }
 
   .scroller {
@@ -389,6 +407,10 @@ thead .sticky {
 
   .val {
     font-size: 0.82rem;
+  }
+
+  .delta {
+    display: none;
   }
 }
 </style>

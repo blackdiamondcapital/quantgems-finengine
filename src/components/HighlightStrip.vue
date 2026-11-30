@@ -28,7 +28,12 @@ const tiles = computed(() => {
 
 <template>
   <div class="strip" v-if="highlight">
-    <div v-for="t in tiles" :key="t.k" class="tile">
+    <div
+      v-for="(t, idx) in tiles"
+      :key="t.k"
+      class="tile"
+      :class="{ 'tile--extra': idx >= 4 }"
+    >
       <div class="k">{{ t.k }}</div>
       <div class="v">{{ t.v }}</div>
       <div class="s muted">{{ t.sub }}</div>
@@ -89,5 +94,31 @@ const tiles = computed(() => {
   .tile { border-right: 1px solid var(--line); }
   .tile:nth-child(2n) { border-right: none; }
   .tile:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 767px) {
+  .tile--extra {
+    display: none;
+  }
+
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile {
+    padding: 0.75rem 0.65rem;
+  }
+
+  .tile:nth-child(2n) {
+    border-right: none;
+  }
+
+  .tile:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .v {
+    font-size: 1rem;
+  }
 }
 </style>

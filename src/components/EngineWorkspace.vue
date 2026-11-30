@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import SymbolSearch from './SymbolSearch.vue'
 import HighlightStrip from './HighlightStrip.vue'
@@ -26,12 +26,17 @@ const loadingOverview = ref(false)
 const loadingStatement = ref(false)
 const error = ref('')
 
+const MOBILE_MQ = '(max-width: 767px)'
+const isMobileUi = ref(false)
+const mobileToolsOpen = ref(false)
+let mobileMq = null
+
 const tabDefs = [
-  { id: 'income', label: '損益表' },
-  { id: 'balance', label: '資產負債' },
-  { id: 'cashflow', label: '現金流量' },
-  { id: 'ratios', label: '財務比率' },
-  { id: 'combined', label: '綜合報表' },
+  { id: 'income', label: '損益表', short: '損益' },
+  { id: 'balance', label: '資產負債', short: '資產' },
+  { id: 'cashflow', label: '現金流量', short: '現金' },
+  { id: 'ratios', label: '財務比率', short: '比率' },
+  { id: 'combined', label: '綜合報表', short: '綜合' },
 ]
 
 const tabs = computed(() =>
@@ -41,7 +46,11 @@ const tabs = computed(() =>
   })),
 )
 
-const statementLimit = computed(() => (viewMode.value === 'visual' ? 12 : 8))
+const statementLimit = computed(() => {
+  if (viewMode.value === 'visual') return 12
+  if (isMobileUi.value) return 4
+  return 8
+})
 const statementFull = computed(
   () => viewMode.value === 'visual' || showAllFields.value,
 )
@@ -128,6 +137,7 @@ function setIncomeBasis(next) {
 }
 
 function setViewMode(next) {
+  if (isMobileUi.value && next === 'visual') return
   if (viewMode.value === next) return
   const prevLimit = statementLimit.value
   const prevFull = statementFull.value
@@ -137,13 +147,37 @@ function setViewMode(next) {
   }
 }
 
+function syncMobileUi() {
+  if (typeof window === 'undefined') return
+  const next = window.matchMedia(MOBILE_MQ).matches
+  isMobileUi.value = next
+  if (!next) {
+    mobileToolsOpen.value = false
+    return
+  }
+  if (viewMode.value === 'visual') {
+    viewMode.value = 'table'
+    loadStatement()
+  }
+}
+
 watch(kind, () => {
   loadStatement()
 })
 
 onMounted(async () => {
+  syncMobileUi()
+  if (typeof window !== 'undefined') {
+    mobileMq = window.matchMedia(MOBILE_MQ)
+    mobileMq.addEventListener('change', syncMobileUi)
+  }
   await loadMeta()
   loadAll(props.seedCode || '2330')
+})
+
+onBeforeUnmount(() => {
+  mobileMq?.removeEventListener('change', syncMobileUi)
+  mobileMq = null
 })
 </script>
 
@@ -206,7 +240,7 @@ onMounted(async () => {
           <span v-if="overview?.latestPeriod"> · 最新 {{ overview.latestPeriod }}</span>
         </p>
       </div>
-      <p class="tagline muted">季報切面 · 多期對照</p>
+      <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
     </div>
 
     <HighlightStrip
@@ -225,12 +259,26 @@ onMounted(async () => {
             type="button"
             @click="kind = t.id"
           >
-            {{ t.label }}
+            <span class="tab-text tab-text--full">{{ t.label }}</span>
+            <span class="tab-text tab-text--short">{{ t.short }}</span>
             <span v-if="t.count" class="tab-count mono">{{ t.count }}</span>
           </button>
         </div>
-        <div class="toolbar-row">
-          <div class="view-bar">
+        <button
+          v-if="isMobileUi"
+          type="button"
+          class="mobile-tools-toggle"
+          :aria-expanded="mobileToolsOpen"
+          @click="mobileToolsOpen = !mobileToolsOpen"
+        >
+          {{ mobileToolsOpen ? '收合選項' : '單季／累計等選項' }}
+          <span class="mobile-tools-chev" aria-hidden="true">{{ mobileToolsOpen ? '▴' : '▾' }}</span>
+        </button>
+        <div
+          class="toolbar-row"
+          :class="{ 'toolbar-row--mobile-collapsed': isMobileUi && !mobileToolsOpen }"
+        >
+          <div class="view-bar view-bar--desktop">
             <span class="basis-label muted">顯示模式</span>
             <div class="basis-toggle">
               <button
@@ -243,7 +291,7 @@ onMounted(async () => {
               </button>
               <button
                 type="button"
-                class="basis-btn"
+                class="basis-btn basis-btn--visual"
                 :class="{ active: viewMode === 'visual' }"
                 @click="setViewMode('visual')"
               >
@@ -276,7 +324,7 @@ onMounted(async () => {
                 累計
               </button>
             </div>
-            <span class="basis-hint muted">
+            <span class="basis-hint muted basis-hint--desktop">
               {{
                 kind === 'ratios'
                   ? '毛利率／ROE 等依損益單季或累計重算'
@@ -285,6 +333,7 @@ onMounted(async () => {
             </span>
           </div>
         </div>
+        <p v-if="isMobileUi" class="mobile-table-hint muted">報表以表格顯示最近 4 季；左右滑動可看各期。</p>
         <StatementTable
           v-if="viewMode === 'table'"
           :payload="statement"
@@ -537,6 +586,22 @@ h1 {
   color: var(--aqua);
 }
 
+.tab-text--short {
+  display: none;
+}
+
+.mobile-tools-toggle {
+  display: none;
+}
+
+.mobile-table-hint {
+  display: none;
+}
+
+.tagline--desktop {
+  display: inline;
+}
+
 .toolbar-row {
   display: flex;
   flex-wrap: wrap;
@@ -694,6 +759,96 @@ h1 {
   .basis-hint {
     width: 100%;
     line-height: 1.4;
+  }
+
+  .engine {
+    padding: 0.75rem 0.85rem calc(0.85rem + env(safe-area-inset-bottom));
+  }
+
+  .tagline--desktop {
+    display: none;
+  }
+
+  .identity .meta span:not(:first-child) {
+    display: none;
+  }
+
+  .tab-text--full {
+    display: none;
+  }
+
+  .tab-text--short {
+    display: inline;
+  }
+
+  .tabs {
+    gap: 0.65rem;
+    padding-bottom: 0.15rem;
+  }
+
+  .tab {
+    font-size: 0.88rem;
+    padding: 0.55rem 0.15rem;
+  }
+
+  .mobile-tools-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0.15rem 0 0.35rem;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(8, 15, 28, 0.65);
+    color: var(--aqua);
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .mobile-tools-chev {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .toolbar-row--mobile-collapsed {
+    display: none;
+  }
+
+  .toolbar-row:not(.toolbar-row--mobile-collapsed) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(8, 15, 28, 0.4);
+  }
+
+  .view-bar--desktop {
+    display: none;
+  }
+
+  .basis-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+
+  .basis-toggle {
+    align-self: flex-start;
+  }
+
+  .basis-hint--desktop {
+    display: none;
+  }
+
+  .mobile-table-hint {
+    display: block;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
 }
 </style>
