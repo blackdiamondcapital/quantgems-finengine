@@ -7,9 +7,7 @@ const props = defineProps({
   payload: { type: Object, default: null },
   loading: { type: Boolean, default: false },
   fieldTotal: { type: Number, default: null },
-  /** 手機：僅顯示重點科目，直到使用者展開全部 */
-  focusKeyAccounts: { type: Boolean, default: false },
-  /** 手機：更精簡科目清單（覆寫 emphasis） */
+  /** 手機：僅顯示精簡科目清單（無展開全部） */
   strictMobileFocus: { type: Boolean, default: false },
 })
 
@@ -25,15 +23,11 @@ const shownFields = computed(() => props.payload?.fieldShown ?? null)
 
 const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
-const keyAccountsOnly = computed(
-  () => props.focusKeyAccounts && !showAllFields.value,
-)
-
 const sections = computed(() => {
   let src = (props.payload?.sections || []).filter(
     (sec) => sec.id !== 'oci' && sec.section !== '其他綜合損益',
   )
-  if (keyAccountsOnly.value) {
+  if (props.strictMobileFocus) {
     const kind = props.payload?.kind || 'income'
     src = src
       .map((sec) => ({
@@ -90,22 +84,13 @@ function formatDelta(item, periodValue) {
   <div class="table-shell">
     <div v-if="payload && !loading" class="toolbar">
       <div class="counts muted">
-        <span v-if="keyAccountsOnly" class="counts-focus">重點科目 · {{ visibleCount }} 項</span>
-        <span v-else-if="shownFields != null && totalFields != null">
+        <span v-if="shownFields != null && totalFields != null && !strictMobileFocus">
           顯示 {{ shownFields }} / {{ totalFields }} 科目
         </span>
         <span v-else-if="visibleCount">共 {{ visibleCount }} 科目</span>
       </div>
-      <div class="toolbar-actions">
-        <button
-          v-if="focusKeyAccounts"
-          type="button"
-          class="focus-toggle"
-          @click="emit('toggle-full', !showAllFields)"
-        >
-          {{ showAllFields ? '只看重點科目' : '查看更多科目' }}
-        </button>
-        <label v-else class="toggle-full">
+      <div v-if="!strictMobileFocus" class="toolbar-actions">
+        <label class="toggle-full">
           <input
             type="checkbox"
             :checked="showAllFields"
@@ -215,23 +200,6 @@ function formatDelta(item, periodValue) {
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
-}
-
-.focus-toggle {
-  flex-shrink: 0;
-  padding: 0.42rem 0.75rem;
-  border: 1px solid rgba(212, 175, 110, 0.45);
-  border-radius: 999px;
-  background: rgba(212, 175, 110, 0.1);
-  color: var(--aqua);
-  font-size: 0.82rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.counts-focus {
-  color: var(--aqua);
-  font-weight: 650;
 }
 
 .state {
@@ -380,16 +348,6 @@ thead .sticky {
     flex-direction: column;
     align-items: stretch;
     gap: 0.35rem;
-  }
-
-  .toggle-full {
-    display: none;
-  }
-
-  .focus-toggle {
-    width: 100%;
-    min-height: 44px;
-    justify-content: center;
   }
 
   .scroller {

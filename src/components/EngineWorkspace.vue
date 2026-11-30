@@ -53,7 +53,9 @@ const statementLimit = computed(() => {
   return 8
 })
 const statementFull = computed(
-  () => viewMode.value === 'visual' || showAllFields.value,
+  () =>
+    viewMode.value === 'visual' ||
+    (!isMobileUi.value && showAllFields.value),
 )
 
 async function loadMeta() {
@@ -108,7 +110,6 @@ async function loadStatement() {
 }
 
 function onSelect(item) {
-  if (isMobileUi.value) showAllFields.value = false
   loadAll(item.code)
 }
 
@@ -164,10 +165,7 @@ function syncMobileUi() {
   }
 }
 
-watch(kind, () => {
-  if (isMobileUi.value) showAllFields.value = false
-  loadStatement()
-})
+watch(kind, loadStatement)
 
 onMounted(async () => {
   syncMobileUi()
@@ -341,15 +339,12 @@ onBeforeUnmount(() => {
             </span>
           </div>
         </div>
-        <p v-if="isMobileUi" class="mobile-table-hint muted">
-          手機僅顯示核心科目；需要細項可點「查看更多科目」。左右滑動看各期。
-        </p>
+        <p v-if="isMobileUi" class="mobile-table-hint muted">左右滑動看各期。</p>
         <StatementTable
           v-if="viewMode === 'table'"
           :payload="statement"
           :loading="loadingStatement || loadingOverview"
           :field-total="fieldMeta?.fieldCounts?.[kind]"
-          :focus-key-accounts="isMobileUi"
           :strict-mobile-focus="isMobileUi"
           @toggle-full="onToggleFull"
         />
