@@ -4,7 +4,8 @@ import { useMobileUi } from '../composables/useMobileUi'
 import { MAIN_SITE_URL } from '../lib/siteLinks'
 import SiteFooter from './SiteFooter.vue'
 
-const { isMobileUi } = useMobileUi()
+const { isMobileUi, syncMobileUi } = useMobileUi()
+if (typeof window !== 'undefined') syncMobileUi()
 
 const props = defineProps({
   stats: { type: Object, default: null },
@@ -69,29 +70,14 @@ onBeforeUnmount(() => {
       <div class="grid-fade" />
     </div>
 
-    <header class="topbar anim-rise" :class="{ 'topbar--mobile': isMobileUi }">
-      <template v-if="isMobileUi">
-        <p class="mobile-head__kicker">台股財報查詢</p>
-        <nav class="topnav topnav--mobile" aria-label="頁面導覽">
-          <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
-        </nav>
-      </template>
-      <template v-else>
-        <div class="brand-lockup">
-          <img
-            class="brand-icon"
-            src="/quantgems-finengine-icon.png"
-            alt="QuantGems 財報引擎"
-            width="40"
-            height="40"
-            decoding="async"
-          />
-          <span class="brand-title">
-            <span class="brand-title__name">QuantGems®</span>
-            <span class="brand-title__tag">財報引擎</span>
-          </span>
-        </div>
-        <nav class="topnav" aria-label="頁面導覽">
+    <header class="topbar topbar--kicker anim-rise" :class="{ 'topbar--mobile': isMobileUi }">
+      <p class="mobile-head__kicker">台股財報查詢</p>
+      <nav
+        class="topnav"
+        :class="{ 'topnav--mobile': isMobileUi }"
+        aria-label="頁面導覽"
+      >
+        <template v-if="!isMobileUi">
           <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
             <span class="home-link__full">QuantGems® 主站</span>
             <span class="home-link__short">主站</span>
@@ -99,9 +85,9 @@ onBeforeUnmount(() => {
           <a href="#capabilities">核心能力</a>
           <a href="#workflow">解讀流程</a>
           <button type="button" class="screener-entry--desktop" :disabled="!ready" @click="$emit('goto-screener')">財務選股</button>
-          <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
-        </nav>
-      </template>
+        </template>
+        <button type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
+      </nav>
     </header>
 
     <div class="hero-stage">
@@ -352,11 +338,19 @@ onBeforeUnmount(() => {
   letter-spacing: 0.18em;
 }
 
+.topbar--kicker {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+}
+
+.topbar--kicker .topnav {
+  margin-left: auto;
+}
+
 .topbar--mobile {
-  flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 0.5rem;
-  margin-bottom: 0.25rem;
 }
 
 .mobile-head__kicker {
