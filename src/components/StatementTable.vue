@@ -57,6 +57,12 @@ const canToggleFull = computed(
   () => !props.strictMobileFocus && props.payload?.kind !== 'income',
 )
 
+const isCumulativeIncome = computed(
+  () =>
+    props.payload?.kind === 'income' &&
+    props.payload?.incomeBasis === 'cumulative',
+)
+
 function cell(item, periodValue) {
   return item.values?.[periodValue]
 }
@@ -91,7 +97,13 @@ function formatDelta(item, periodValue) {
 </script>
 
 <template>
-  <div class="table-shell" :class="{ 'table-shell--mono': flatNumbers }">
+  <div
+    class="table-shell"
+    :class="{
+      'table-shell--mono': flatNumbers,
+      'table-shell--cumulative': isCumulativeIncome,
+    }"
+  >
     <div v-if="payload && !loading && canToggleFull" class="toolbar">
       <div class="toolbar-actions">
         <label class="toggle-full">
@@ -285,6 +297,23 @@ thead .sticky {
 thead th.col-num {
   color: var(--stmt-gold);
   font-weight: 650;
+  text-align: right;
+  white-space: normal;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.table-shell--cumulative thead th.col-num {
+  min-width: 132px;
+  max-width: 148px;
+  letter-spacing: 0.04em;
+  padding-left: 0.35rem;
+  padding-right: 0.5rem;
+}
+
+.sticky.col-item {
+  box-shadow: 6px 0 10px rgba(0, 0, 0, 0.35);
 }
 
 tbody td.col-num {
@@ -377,9 +406,22 @@ tbody td.col-num {
   }
 
   .col-num {
-    width: 86px;
-    min-width: 86px;
-    max-width: 86px;
+    width: 92px;
+    min-width: 92px;
+    max-width: 92px;
+  }
+
+  .table-shell--cumulative .col-num {
+    width: auto;
+    min-width: 100px;
+    max-width: 118px;
+  }
+
+  .table-shell--cumulative thead th.col-num {
+    min-width: 100px;
+    max-width: 118px;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
   }
 
   th, td {
