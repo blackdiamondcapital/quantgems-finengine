@@ -28,7 +28,9 @@ const loadingStatement = ref(false)
 const error = ref('')
 
 const MOBILE_MQ = '(max-width: 767px)'
-const isMobileUi = ref(false)
+const isMobileUi = ref(
+  typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches,
+)
 const mobileToolsOpen = ref(false)
 let mobileMq = null
 
@@ -189,12 +191,10 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="engine">
-    <header class="bar" :class="{ 'bar--mobile': isMobileUi }">
-      <template v-if="isMobileUi">
-        <p class="mobile-head__kicker">台股財報查詢</p>
-      </template>
-      <template v-else>
-        <div class="bar-nav">
+    <header class="bar bar--kicker" :class="{ 'bar--mobile': isMobileUi }">
+      <p class="mobile-head__kicker">台股財報查詢</p>
+      <div class="bar-row">
+        <div v-if="!isMobileUi" class="bar-nav">
           <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
             <span class="home-link__full">QuantGems® 主站</span>
             <span class="home-link__short">主站</span>
@@ -202,23 +202,16 @@ onBeforeUnmount(() => {
           <span class="nav-sep" aria-hidden="true">·</span>
           <button class="nav-back" type="button" @click="$emit('back')">← 首頁</button>
         </div>
-        <div class="brand-line">
-          <img
-            class="brand-icon"
-            src="/quantgems-finengine-icon.png"
-            alt="QuantGems 財報引擎"
-            width="30"
-            height="30"
-            decoding="async"
-          />
-          <span class="brand-title">
-            <span class="brand-title__name">QuantGems®</span>
-            <span class="brand-title__tag">財報引擎</span>
-          </span>
-        </div>
-        <div class="spacer" />
-      </template>
-      <div class="bar-actions">
+        <button
+          v-else
+          class="nav-back nav-back--mobile"
+          type="button"
+          @click="$emit('back')"
+        >
+          ← 首頁
+        </button>
+        <div v-if="!isMobileUi" class="spacer" />
+        <div class="bar-actions">
         <button
           v-if="!isMobileUi"
           class="btn-screener"
@@ -233,7 +226,8 @@ onBeforeUnmount(() => {
           </span>
           <span class="btn-screener__label">選股</span>
         </button>
-        <AuthBar />
+          <AuthBar />
+        </div>
       </div>
     </header>
 
@@ -394,12 +388,28 @@ onBeforeUnmount(() => {
 
 .bar {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+  min-width: 0;
+}
+
+.bar--kicker {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-row {
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem 1rem;
-  row-gap: 0.65rem;
-  margin-bottom: 1.5rem;
   min-width: 0;
+}
+
+.nav-back--mobile {
+  margin-right: auto;
 }
 
 .bar-nav {
@@ -687,19 +697,17 @@ h1 {
 }
 
 .bar--mobile {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.bar--mobile .bar-row {
   justify-content: flex-end;
   gap: 0.5rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--line);
 }
 
 .mobile-head__kicker {
-  flex: 1 1 100%;
   margin: 0;
+  width: 100%;
   padding: 0.5rem 0.65rem;
   font-family: var(--sans);
   font-size: 0.92rem;
@@ -715,36 +723,11 @@ h1 {
   border-radius: 8px;
 }
 
-.bar--mobile .mobile-head__kicker {
-  flex: 1 1 100%;
-}
-
 .bar--mobile .bar-actions {
   margin-left: 0;
 }
 
 @media (max-width: 767px) {
-  .bar:not(.bar--mobile) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "brand brand"
-      "nav actions";
-    align-items: center;
-    gap: 0.7rem 0.5rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.7rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .spacer { display: none; }
-
-  .brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-  }
-
   .search-block :deep(.label) {
     display: none;
   }
