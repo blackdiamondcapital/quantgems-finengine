@@ -107,6 +107,7 @@ async function loadStatement() {
 }
 
 function onSelect(item) {
+  if (isMobileUi.value) showAllFields.value = false
   loadAll(item.code)
 }
 
@@ -162,6 +163,7 @@ function syncMobileUi() {
 }
 
 watch(kind, () => {
+  if (isMobileUi.value) showAllFields.value = false
   loadStatement()
 })
 
@@ -333,12 +335,15 @@ onBeforeUnmount(() => {
             </span>
           </div>
         </div>
-        <p v-if="isMobileUi" class="mobile-table-hint muted">報表以表格顯示最近 4 季；左右滑動可看各期。</p>
+        <p v-if="isMobileUi" class="mobile-table-hint muted">
+          預設只顯示重點科目（營收、利益、現金流、常用比率等）；可點「查看更多科目」。左右滑動看各期。
+        </p>
         <StatementTable
           v-if="viewMode === 'table'"
           :payload="statement"
           :loading="loadingStatement || loadingOverview"
           :field-total="fieldMeta?.fieldCounts?.[kind]"
+          :focus-key-accounts="isMobileUi"
           @toggle-full="onToggleFull"
         />
         <VisualPanel
