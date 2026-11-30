@@ -474,20 +474,6 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-.search {
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line);
-  background: rgba(8, 10, 14, 0.85);
-  color: var(--paper);
-  font-size: 0.84rem;
-}
-
-.search:focus {
-  outline: none;
-  border-color: rgba(212, 175, 110, 0.45);
-}
-
 .menu-actions {
   display: flex;
   justify-content: flex-end;
