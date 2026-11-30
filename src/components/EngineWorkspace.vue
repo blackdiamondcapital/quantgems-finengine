@@ -345,6 +345,7 @@ onBeforeUnmount(() => {
           :payload="statement"
           :loading="loadingStatement || loadingOverview"
           :strict-mobile-focus="isMobileUi && kind !== 'income'"
+          :hide-oci-section="isMobileUi"
           @toggle-full="onToggleFull"
         />
         <VisualPanel
