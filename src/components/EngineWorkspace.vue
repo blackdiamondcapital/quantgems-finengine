@@ -165,7 +165,10 @@ function syncMobileUi() {
   }
 }
 
-watch(kind, loadStatement)
+watch(kind, (k) => {
+  if (k === 'income') viewMode.value = 'table'
+  loadStatement()
+})
 
 onMounted(async () => {
   syncMobileUi()
@@ -250,12 +253,12 @@ onBeforeUnmount(() => {
     </div>
 
     <HighlightStrip
-      v-if="overview?.highlight"
+      v-if="kind !== 'income' && overview?.highlight"
       :highlight="overview.highlight"
       :ratios="overview.ratios"
     />
 
-    <div class="statement-pane">
+    <div class="statement-pane" :class="{ 'statement-pane--income': kind === 'income' }">
         <div class="tabs">
           <button
             v-for="t in tabs"
@@ -284,7 +287,7 @@ onBeforeUnmount(() => {
           class="toolbar-row"
           :class="{ 'toolbar-row--mobile-collapsed': isMobileUi && !mobileToolsOpen }"
         >
-          <div class="view-bar view-bar--desktop">
+          <div v-if="kind !== 'income'" class="view-bar view-bar--desktop">
             <span class="basis-label muted">顯示模式</span>
             <div class="basis-toggle">
               <button
@@ -339,13 +342,19 @@ onBeforeUnmount(() => {
             </span>
           </div>
         </div>
-        <p v-if="isMobileUi" class="mobile-table-hint muted">左右滑動看各期。</p>
+        <p
+          v-if="isMobileUi && kind !== 'income'"
+          class="mobile-table-hint muted"
+        >
+          左右滑動看各期。
+        </p>
         <StatementTable
           v-if="viewMode === 'table'"
           :payload="statement"
           :loading="loadingStatement || loadingOverview"
           :strict-mobile-focus="isMobileUi && kind !== 'income'"
           :hide-oci-section="isMobileUi"
+          :flat-numbers="kind === 'income'"
           @toggle-full="onToggleFull"
         />
         <VisualPanel
@@ -555,6 +564,11 @@ h1 {
   min-width: 0;
 }
 
+.statement-pane--income {
+  margin-top: 0.85rem;
+  gap: 0.55rem;
+}
+
 .tabs {
   display: flex;
   flex-wrap: nowrap;
@@ -761,6 +775,14 @@ h1 {
 
   .identity .meta span:not(:first-child) {
     display: none;
+  }
+
+  .statement-pane--income .identity {
+    display: none;
+  }
+
+  .statement-pane--income {
+    margin-top: 0.35rem;
   }
 
   .tab-text--full {

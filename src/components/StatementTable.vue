@@ -10,6 +10,8 @@ const props = defineProps({
   strictMobileFocus: { type: Boolean, default: false },
   /** 手機：損益表不顯示「其他綜合損益」區（桌機仍顯示） */
   hideOciSection: { type: Boolean, default: false },
+  /** 損益表：數字單色、不顯示 QoQ % */
+  flatNumbers: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-full'])
@@ -79,7 +81,7 @@ function formatDelta(item, periodValue) {
 </script>
 
 <template>
-  <div class="table-shell">
+  <div class="table-shell" :class="{ 'table-shell--mono': flatNumbers }">
     <div v-if="payload && !loading && canToggleFull" class="toolbar">
       <div class="toolbar-actions">
         <label class="toggle-full">
@@ -138,8 +140,8 @@ function formatDelta(item, periodValue) {
               >
                 <div class="val">{{ formatCell(item, cell(item, p.value), p.value) }}</div>
                 <div
-                  v-if="formatDelta(item, p.value)"
-                  class="delta muted"
+                  v-if="!flatNumbers && formatDelta(item, p.value)"
+                  class="delta"
                 >
                   {{ formatDelta(item, p.value) }}
                 </div>
@@ -299,6 +301,23 @@ thead .sticky {
 .delta {
   font-size: 0.68rem;
   margin-top: 0.1rem;
+  color: inherit;
+}
+
+.table-shell--mono {
+  --stmt-ink: rgba(232, 228, 220, 0.9);
+}
+
+.table-shell--mono thead th,
+.table-shell--mono .sticky,
+.table-shell--mono .label,
+.table-shell--mono .col-num,
+.table-shell--mono .section-row .section-title {
+  color: var(--stmt-ink);
+}
+
+.table-shell--mono .section-row .section-title {
+  font-weight: 500;
 }
 
 .scroll-hint {
