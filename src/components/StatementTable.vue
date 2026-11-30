@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { changePct, formatMoney, formatRatio } from '../utils/format'
+import { displayPeriodLabel } from '../utils/periodLabel'
 import { isMobileEssentialKey } from '../utils/mobileFocusKeys'
 
 const props = defineProps({
@@ -16,7 +17,16 @@ const props = defineProps({
 
 const emit = defineEmits(['toggle-full'])
 
-const periods = computed(() => props.payload?.periods || [])
+const periods = computed(() => {
+  const list = props.payload?.periods || []
+  const cumulative =
+    props.payload?.kind === 'income' &&
+    props.payload?.incomeBasis === 'cumulative'
+  return list.map((p) => ({
+    ...p,
+    label: displayPeriodLabel(p.value, p.label, { cumulative }),
+  }))
+})
 
 const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
