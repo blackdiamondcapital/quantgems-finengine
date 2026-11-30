@@ -1,0 +1,47 @@
+# 當 blackdiamondcapital / Cursor Agent 的 PR 更新且檢查通過後，自動 merge 進 main。
+# 條件：base=main、非 Draft、且（發起者為 owner／cursoragent，或 head 為 cursor/* 分支）
+
+name: Auto-merge trusted PRs to main
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    if: |
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.draft == false &&
+      (
+        github.event.pull_request.user.login == 'blackdiamondcapital' ||
+        github.event.pull_request.user.login == 'cursoragent' ||
+        startsWith(github.event.pull_request.head.ref, 'cursor/')
+      )
+    steps:
+      - name: Wait for required checks (incl. Vercel)
+        uses: lewagon/wait-on-check-action@v1.3.4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-interval: 25
+          running-workflow-name: auto-merge-trusted-pr.yml
+
+      - name: Merge pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PR="${{ github.event.pull_request.number }}"
+          STATE="$(gh pr view "$PR" --json state,mergeable,mergeStateStatus --jq '[.state,.mergeable,.mergeStateStatus] | @tsv')"
+          echo "PR #${PR} state: ${STATE}"
+          gh pr merge "$PR" --merge --delete-branch
