@@ -6,6 +6,8 @@ const props = defineProps({
   payload: { type: Object, default: null },
   loading: { type: Boolean, default: false },
   fieldTotal: { type: Number, default: null },
+  /** 手機：僅顯示 emphasis 重點科目，直到使用者展開全部 */
+  focusKeyAccounts: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-full'])
@@ -22,9 +24,21 @@ const shownFields = computed(() => props.payload?.fieldShown ?? null)
 
 const showAllFields = computed(() => props.payload?.showAllFields ?? false)
 
+const keyAccountsOnly = computed(
+  () => props.focusKeyAccounts && !showAllFields.value,
+)
+
 const sections = computed(() => {
   const q = query.value.trim().toLowerCase()
-  const src = props.payload?.sections || []
+  let src = props.payload?.sections || []
+  if (keyAccountsOnly.value) {
+    src = src
+      .map((sec) => ({
+        ...sec,
+        items: (sec.items || []).filter((item) => item.emphasis),
+      }))
+      .filter((sec) => sec.items.length)
+  }
   if (!q) return src
 
   return src
@@ -80,7 +94,8 @@ function formatDelta(item, periodValue) {
   <div class="table-shell">
     <div v-if="payload && !loading" class="toolbar">
       <div class="counts muted">
-        <span v-if="shownFields != null && totalFields != null">
+        <span v-if="keyAccountsOnly" class="counts-focus">重點科目 · {{ visibleCount }} 項</span>
+        <span v-else-if="shownFields != null && totalFields != null">
           顯示 {{ query ? visibleCount : shownFields }} / {{ totalFields }} 科目
         </span>
         <span v-else-if="visibleCount">共 {{ visibleCount }} 科目</span>
@@ -93,7 +108,15 @@ function formatDelta(item, periodValue) {
           placeholder="搜尋科目名稱或代碼…"
           aria-label="搜尋科目"
         />
-        <label class="toggle-full">
+        <button
+          v-if="focusKeyAccounts"
+          type="button"
+          class="focus-toggle"
+          @click="emit('toggle-full', !showAllFields)"
+        >
+          {{ showAllFields ? '只看重點科目' : '查看更多科目' }}
+        </button>
+        <label v-else class="toggle-full">
           <input
             type="checkbox"
             :checked="showAllFields"
@@ -217,6 +240,23 @@ function formatDelta(item, periodValue) {
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
+}
+
+.focus-toggle {
+  flex-shrink: 0;
+  padding: 0.42rem 0.75rem;
+  border: 1px solid rgba(212, 175, 110, 0.45);
+  border-radius: 999px;
+  background: rgba(212, 175, 110, 0.1);
+  color: var(--aqua);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.counts-focus {
+  color: var(--aqua);
+  font-weight: 650;
 }
 
 .state {
@@ -376,6 +416,12 @@ thead .sticky {
 
   .toggle-full {
     display: none;
+  }
+
+  .focus-toggle {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
   }
 
   .scroller {
