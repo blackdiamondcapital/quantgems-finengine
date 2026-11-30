@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import SymbolSearch from './SymbolSearch.vue'
 import HighlightStrip from './HighlightStrip.vue'
+import RatioPeekBar from './RatioPeekBar.vue'
 import StatementTable from './StatementTable.vue'
 import VisualPanel from './VisualPanel.vue'
 import AuthBar from './AuthBar.vue'
@@ -361,6 +362,12 @@ onBeforeUnmount(() => {
             </span>
           </div>
         </div>
+        <RatioPeekBar
+          v-if="kind === 'income' && overview?.highlight"
+          :highlight="overview.highlight"
+          :ratios="overview.ratios"
+          :compact="isMobileUi"
+        />
         <p
           v-if="isMobileUi && kind !== 'income'"
           class="mobile-table-hint muted"
