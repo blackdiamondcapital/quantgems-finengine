@@ -853,6 +853,22 @@ h1 {
     margin-bottom: 0;
   }
 
+  .identity h1 {
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .identity .code {
+    font-size: 1.05rem;
+  }
+
+  .identity .meta {
+    margin-top: 0.18rem;
+    font-size: 0.75rem;
+  }
+
   .identity .meta span:not(:first-child):not(.meta-period) {
     display: none;
   }
