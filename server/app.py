@@ -3,11 +3,16 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
+import urllib.error
+import urllib.request
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import quote
 
 import psycopg2
 from flask import Flask, jsonify, request
@@ -286,13 +291,68 @@ def _normalize_pct_ratio(raw: Any) -> Optional[float]:
     return n
 
 
+def _empty_monthly() -> dict:
+    return {"revenue": None, "yearMonth": None, "yoy": None}
+
+
+def fetch_monthly_from_finmind(code: str) -> dict:
+    """FinMind 單股月營收（含自行計算 YoY）。"""
+    empty = _empty_monthly()
+    try:
+        start = date.today().replace(year=date.today().year - 2).isoformat()
+        url = (
+            "https://api.finmindtrade.com/api/v4/data"
+            f"?dataset=TaiwanStockMonthRevenue&data_id={quote(code)}"
+            f"&start_date={start}"
+        )
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "QuantGems-FinEngine/1.0",
+                "Accept": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        rows = payload.get("data") or []
+        if not rows:
+            return empty
+        rows = sorted(
+            rows,
+            key=lambda r: (
+                int(r.get("revenue_year") or 0),
+                int(r.get("revenue_month") or 0),
+            ),
+        )
+        latest = rows[-1]
+        rev = to_number(latest.get("revenue"))
+        year = int(latest.get("revenue_year") or 0)
+        month = int(latest.get("revenue_month") or 0)
+        ym = f"{year}-{month:02d}" if year and month else None
+        prev = next(
+            (
+                r
+                for r in reversed(rows[:-1])
+                if int(r.get("revenue_year") or 0) == year - 1
+                and int(r.get("revenue_month") or 0) == month
+            ),
+            None,
+        )
+        yoy = None
+        if prev is not None:
+            prev_rev = to_number(prev.get("revenue"))
+            if rev is not None and prev_rev not in (None, 0):
+                yoy = (rev - prev_rev) / abs(prev_rev)
+        return {"revenue": rev, "yearMonth": ym, "yoy": yoy}
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, KeyError):
+        return empty
+    except Exception:
+        return empty
+
+
 def fetch_monthly_revenue(code: str) -> dict:
-    """讀最新月營收與月營收成長率（YoY）。沒有表時回空欄位。"""
-    empty = {
-        "revenue": None,
-        "yearMonth": None,
-        "yoy": None,
-    }
+    """讀最新月營收與月營收成長率（YoY）。優先資料庫，否則 FinMind。"""
+    empty = _empty_monthly()
     candidates = [
         (
             """
@@ -347,14 +407,15 @@ def fetch_monthly_revenue(code: str) -> dict:
                     # MOPS 月營收常以「千元」入庫；數值偏小時放大
                     if rev is not None and rev < 1e9:
                         rev = rev * 1000.0
+                    yoy = _normalize_pct_ratio(row.get("yoy"))
                     return {
                         "revenue": rev,
                         "yearMonth": _normalize_year_month(row.get("year_month")),
-                        "yoy": _normalize_pct_ratio(row.get("yoy")),
+                        "yoy": yoy,
                     }
     except Exception:
-        return empty
-    return empty
+        pass
+    return fetch_monthly_from_finmind(code) or empty
 
 
 def build_overview_valuation(code: str, periods: list[str], latest: Optional[str]) -> Optional[dict]:
