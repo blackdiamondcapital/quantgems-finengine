@@ -38,12 +38,15 @@ const tabDefs = [
   { id: 'income', label: '損益表', short: '損益' },
   { id: 'balance', label: '資產負債', short: '資產' },
   { id: 'cashflow', label: '現金流量', short: '現金' },
+  { id: 'pe', label: '個股本益比', short: '本益比', mobileOnly: true },
   { id: 'ratios', label: '財務比率', short: '比率' },
   { id: 'combined', label: '綜合報表', short: '綜合' },
 ]
 
 const tabs = computed(() => {
-  const defs = isMobileUi.value ? tabDefs.filter((t) => t.id !== 'combined') : tabDefs
+  const defs = isMobileUi.value
+    ? tabDefs.filter((t) => t.id !== 'combined')
+    : tabDefs.filter((t) => !t.mobileOnly)
   return defs.map((t) => ({
     ...t,
     count: fieldMeta.value?.fieldCounts?.[t.id] ?? null,
@@ -92,11 +95,14 @@ async function loadAll(nextCode) {
     const ov = await api.overview(c, { basis: incomeBasis.value })
     overview.value = ov
     symbol.value = ov.symbol
-    const st = await api.statement(c, kind.value, statementLimit.value, {
-      full: statementFull.value,
-      basis: statementBasis.value,
-    })
-    statement.value = st
+    if (kind.value === 'pe') {
+      statement.value = null
+    } else {
+      statement.value = await api.statement(c, kind.value, statementLimit.value, {
+        full: statementFull.value,
+        basis: statementBasis.value,
+      })
+    }
   } catch (e) {
     error.value = e?.message || '載入失敗'
     overview.value = null
@@ -109,6 +115,11 @@ async function loadAll(nextCode) {
 
 async function loadStatement() {
   if (!code.value) return
+  if (kind.value === 'pe') {
+    statement.value = null
+    loadingStatement.value = false
+    return
+  }
   loadingStatement.value = true
   error.value = ''
   try {
@@ -169,7 +180,10 @@ function syncMobileUi() {
   if (typeof window === 'undefined') return
   const next = window.matchMedia(MOBILE_MQ).matches
   isMobileUi.value = next
-  if (!next) return
+  if (!next) {
+    if (kind.value === 'pe') kind.value = 'income'
+    return
+  }
   if (kind.value === 'combined') kind.value = 'income'
   if (viewMode.value === 'visual') {
     viewMode.value = 'table'
@@ -178,7 +192,7 @@ function syncMobileUi() {
 }
 
 watch(kind, (k) => {
-  if (k === 'income') viewMode.value = 'table'
+  if (k === 'income' || k === 'pe') viewMode.value = 'table'
   loadStatement()
 })
 
@@ -268,7 +282,13 @@ onBeforeUnmount(() => {
       :compact="isMobileUi"
     />
 
-    <div class="statement-pane" :class="{ 'statement-pane--income': kind === 'income' }">
+    <div
+      class="statement-pane"
+      :class="{
+        'statement-pane--income': kind === 'income',
+        'statement-pane--pe': kind === 'pe',
+      }"
+    >
         <div class="tabs">
           <button
             v-for="t in tabs"
@@ -283,99 +303,104 @@ onBeforeUnmount(() => {
             <span v-if="t.count" class="tab-count mono">{{ t.count }}</span>
           </button>
         </div>
-        <div
-          v-if="showIncomeBasisToggle || (!isMobileUi && kind !== 'income')"
-          class="toolbar-row"
-          :class="{ 'toolbar-row--mobile-basis': isMobileUi && showIncomeBasisToggle }"
-        >
-          <div v-if="kind !== 'income'" class="view-bar view-bar--desktop">
-            <span class="basis-label muted">顯示模式</span>
-            <div class="basis-toggle">
-              <button
-                type="button"
-                class="basis-btn"
-                :class="{ active: viewMode === 'table' }"
-                @click="setViewMode('table')"
-              >
-                表格
-              </button>
-              <button
-                type="button"
-                class="basis-btn basis-btn--visual"
-                :class="{ active: viewMode === 'visual' }"
-                @click="setViewMode('visual')"
-              >
-                視覺化
-              </button>
-            </div>
-          </div>
+        <template v-if="kind === 'pe'">
+          <PeValuationCard
+            v-if="overview?.valuation"
+            :valuation="overview.valuation"
+          />
+          <p v-else-if="loadingOverview" class="pe-empty muted">本益比載入中…</p>
+          <p v-else class="pe-empty muted">尚無本益比資料</p>
+        </template>
+        <template v-else>
           <div
-            v-if="showIncomeBasisToggle"
-            class="basis-bar"
+            v-if="showIncomeBasisToggle || (!isMobileUi && kind !== 'income')"
+            class="toolbar-row"
+            :class="{ 'toolbar-row--mobile-basis': isMobileUi && showIncomeBasisToggle }"
           >
-            <span class="basis-label muted basis-label--desktop">
-              {{ kind === 'ratios' ? '比率計算' : '損益期間' }}
-            </span>
-            <div class="basis-toggle" role="group" aria-label="損益期間">
-              <button
-                type="button"
-                class="basis-btn"
-                :class="{ active: incomeBasis === 'single' }"
-                @click="setIncomeBasis('single')"
-              >
-                單季
-              </button>
-              <button
-                type="button"
-                class="basis-btn"
-                :class="{ active: incomeBasis === 'cumulative' }"
-                @click="setIncomeBasis('cumulative')"
-              >
-                累計
-              </button>
+            <div v-if="kind !== 'income'" class="view-bar view-bar--desktop">
+              <span class="basis-label muted">顯示模式</span>
+              <div class="basis-toggle">
+                <button
+                  type="button"
+                  class="basis-btn"
+                  :class="{ active: viewMode === 'table' }"
+                  @click="setViewMode('table')"
+                >
+                  表格
+                </button>
+                <button
+                  type="button"
+                  class="basis-btn basis-btn--visual"
+                  :class="{ active: viewMode === 'visual' }"
+                  @click="setViewMode('visual')"
+                >
+                  視覺化
+                </button>
+              </div>
             </div>
-            <span class="basis-hint muted basis-hint--desktop">
-              {{
-                kind === 'ratios'
-                  ? '毛利率／ROE 依下方損益期間重算'
-                  : '累計：Q1 仍標 Q1；Q2 起為 1-6／1-9／1-12 月（有幾季就標幾欄）'
-              }}
-            </span>
+            <div
+              v-if="showIncomeBasisToggle"
+              class="basis-bar"
+            >
+              <span class="basis-label muted basis-label--desktop">
+                {{ kind === 'ratios' ? '比率計算' : '損益期間' }}
+              </span>
+              <div class="basis-toggle" role="group" aria-label="損益期間">
+                <button
+                  type="button"
+                  class="basis-btn"
+                  :class="{ active: incomeBasis === 'single' }"
+                  @click="setIncomeBasis('single')"
+                >
+                  單季
+                </button>
+                <button
+                  type="button"
+                  class="basis-btn"
+                  :class="{ active: incomeBasis === 'cumulative' }"
+                  @click="setIncomeBasis('cumulative')"
+                >
+                  累計
+                </button>
+              </div>
+              <span class="basis-hint muted basis-hint--desktop">
+                {{
+                  kind === 'ratios'
+                    ? '毛利率／ROE 依下方損益期間重算'
+                    : '累計：Q1 仍標 Q1；Q2 起為 1-6／1-9／1-12 月（有幾季就標幾欄）'
+                }}
+              </span>
+            </div>
           </div>
-        </div>
-        <RatioPeekBar
-          v-if="!isMobileUi && kind === 'income' && overview?.highlight"
-          :highlight="overview.highlight"
-          :ratios="overview.ratios"
-        />
-        <p
-          v-if="isMobileUi && kind !== 'income'"
-          class="mobile-table-hint muted"
-        >
-          左右滑動看各期。
-        </p>
-        <StatementTable
-          v-if="viewMode === 'table'"
-          :payload="statement"
-          :loading="loadingStatement || loadingOverview"
-          :strict-mobile-focus="isMobileUi && kind !== 'income'"
-          :hide-oci-section="isMobileUi"
-          :flat-numbers="kind === 'income'"
-          @toggle-full="onToggleFull"
-        />
-        <VisualPanel
-          v-else
-          :kind="kind"
-          :payload="statement"
-          :loading="loadingStatement || loadingOverview"
-          :income-basis="incomeBasis"
-          :symbol="symbol"
-        />
-        <PeValuationCard
-          v-if="isMobileUi && overview?.valuation"
-          class="pe-card-below"
-          :valuation="overview.valuation"
-        />
+          <RatioPeekBar
+            v-if="!isMobileUi && kind === 'income' && overview?.highlight"
+            :highlight="overview.highlight"
+            :ratios="overview.ratios"
+          />
+          <p
+            v-if="isMobileUi && kind !== 'income'"
+            class="mobile-table-hint muted"
+          >
+            左右滑動看各期。
+          </p>
+          <StatementTable
+            v-if="viewMode === 'table'"
+            :payload="statement"
+            :loading="loadingStatement || loadingOverview"
+            :strict-mobile-focus="isMobileUi && kind !== 'income'"
+            :hide-oci-section="isMobileUi"
+            :flat-numbers="kind === 'income'"
+            @toggle-full="onToggleFull"
+          />
+          <VisualPanel
+            v-else
+            :kind="kind"
+            :payload="statement"
+            :loading="loadingStatement || loadingOverview"
+            :income-basis="incomeBasis"
+            :symbol="symbol"
+          />
+        </template>
     </div>
   </section>
 </template>
@@ -634,8 +659,13 @@ h1 {
   display: inline;
 }
 
-.pe-card-below {
+.statement-pane--pe {
   margin-top: 0.85rem;
+}
+
+.pe-empty {
+  margin: 0.85rem 0 0;
+  font-size: 0.9rem;
 }
 
 .tagline--desktop {

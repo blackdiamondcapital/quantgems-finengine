@@ -65,7 +65,7 @@ const rows = computed(() => {
 
 <style scoped>
 .pe-card {
-  margin: 0 0 0.75rem;
+  margin: 0.75rem 0 0;
   border: 1px solid rgba(212, 175, 110, 0.22);
   border-radius: 8px;
   background:
