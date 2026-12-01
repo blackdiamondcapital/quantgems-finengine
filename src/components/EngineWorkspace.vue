@@ -628,7 +628,7 @@ h1 {
 
 .meta-period {
   color: rgba(247, 237, 212, 0.92);
-  font-weight: 650;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -883,7 +883,7 @@ h1 {
 
   .identity .meta-period {
     font-size: 0.9rem;
-    font-weight: 700;
+    font-weight: 400;
     color: var(--paper, #f7edd4);
   }
 
