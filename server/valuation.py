@@ -118,6 +118,7 @@ def compute_pe_valuation(
         "closeDate": close_date_out,
         "period": period,
         "periodQuarterLabel": quarter_zh(quarter),
+        "latestSingleEps": _round(eps_by_period.get(period)),
         "ytdEps": _round(ytd_eps),
         "ttmEps": _round(ttm_eps),
         "ttmPe": _round(ttm_pe),

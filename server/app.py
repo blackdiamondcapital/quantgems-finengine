@@ -701,6 +701,14 @@ def report_overview(code: str):
             hl["est_annual_eps"] = valuation.get("estAnnualEps")
             hl["ttm_pe"] = valuation.get("ttmPe")
             hl["close_price"] = valuation.get("closePrice")
+            if valuation.get("latestSingleEps") is not None:
+                hl["eps_single"] = valuation.get("latestSingleEps")
+            if valuation.get("ytdEps") is not None:
+                hl["eps_cumulative"] = valuation.get("ytdEps")
+        if hl.get("eps_single") is None:
+            hl["eps_single"] = hl.get("eps")
+        if hl.get("eps_cumulative") is None:
+            hl["eps_cumulative"] = hl.get("eps")
         hl["monthly_revenue"] = monthly.get("revenue")
         hl["monthly_revenue_yoy"] = monthly.get("yoy")
         hl["monthlyRevenuePeriod"] = monthly.get("yearMonth")

@@ -5,7 +5,7 @@ import { formatMoney, formatRatio } from '../utils/format'
 const props = defineProps({
   highlight: { type: Object, default: null },
   ratios: { type: Array, default: () => [] },
-  /** 手機：進引擎緊湊摘要（指定 9 欄） */
+  /** 手機：進引擎緊湊摘要（10 欄） */
   compact: { type: Boolean, default: false },
 })
 
@@ -32,13 +32,16 @@ const tiles = computed(() => {
   const cfo = h.cfo
   const monthlyYoy = h.monthly_revenue_yoy
   const monthlySub = h.monthlyRevenuePeriod || 'YoY'
+  const epsSingle = h.eps_single ?? h.eps
+  const epsCumulative = h.eps_cumulative ?? h.eps
 
   if (props.compact) {
     return [
       { k: '營收', v: formatMoney(h.revenue), sub: period },
       { k: '營業利益', v: formatMoney(h.op_profit), sub: period },
       { k: '本期淨利', v: formatMoney(h.net_profit), sub: period },
-      { k: 'EPS', v: formatMoney(h.eps, { isEps: true }), sub: '基本' },
+      { k: '當季 EPS', v: formatMoney(epsSingle, { isEps: true }), sub: '單季' },
+      { k: '累計 EPS', v: formatMoney(epsCumulative, { isEps: true }), sub: 'YTD' },
       { k: '當季營業現金流', v: formatMoney(cfo), sub: period },
       { k: '粗估本益比', v: fmtPe(h.est_pe), sub: '研究用', accent: true },
       { k: '月營收成長率', v: fmtYoy(monthlyYoy), sub: monthlySub },
@@ -172,15 +175,15 @@ const tiles = computed(() => {
 
 .strip--compact {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 0.85rem;
-  border: 1px solid rgba(212, 175, 110, 0.22);
-  border-radius: 10px;
+  margin-bottom: 0.55rem;
+  border: 1px solid rgba(212, 175, 110, 0.18);
+  border-radius: 8px;
   overflow: hidden;
-  background: rgba(8, 15, 28, 0.35);
+  background: rgba(8, 15, 28, 0.28);
 }
 
 .strip--compact .tile {
-  padding: 0.48rem 0.5rem 0.52rem;
+  padding: 0.32rem 0.4rem 0.34rem;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -189,31 +192,26 @@ const tiles = computed(() => {
   border-right: none;
 }
 
-.strip--compact .tile:nth-child(n + 7) {
-  border-bottom: none;
-}
-
-.strip--compact .tile:nth-child(7),
-.strip--compact .tile:nth-child(8),
-.strip--compact .tile:nth-child(9) {
+.strip--compact .tile:nth-child(n + 10) {
   border-bottom: none;
 }
 
 .strip--compact .k {
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  font-size: 0.56rem;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .strip--compact .v {
-  margin-top: 0.18rem;
-  font-size: 0.86rem;
-  line-height: 1.2;
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+  line-height: 1.15;
 }
 
 .strip--compact .s {
-  margin-top: 0.1rem;
-  font-size: 0.6rem;
-  opacity: 0.85;
+  display: none;
 }
 </style>
