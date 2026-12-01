@@ -872,21 +872,23 @@ h1 {
   }
 
   .tabs--under-name {
-    gap: 0.95rem;
-    margin-top: 0.7rem;
-    padding-bottom: 0.1rem;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-bottom: 0.12rem;
   }
 
   .tabs--under-name .tab {
-    font-size: 1.08rem;
-    letter-spacing: 0.02em;
-    padding: 0.62rem 0.08rem 0.58rem;
-    color: rgba(247, 237, 212, 0.88);
+    font-size: 1.18rem;
+    letter-spacing: 0.03em;
+    padding: 0.7rem 0.1rem 0.62rem;
+    color: rgba(247, 237, 212, 0.94);
+    font-weight: 650;
   }
 
   .tabs--under-name .tab.active {
     color: var(--gold, #e8c98a);
     border-bottom-color: var(--gold, #e8c98a);
+    font-weight: 780;
   }
 
   .toolbar-row--mobile-basis {
