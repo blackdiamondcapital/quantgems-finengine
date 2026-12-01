@@ -32,7 +32,6 @@ const MOBILE_MQ = '(max-width: 767px)'
 const isMobileUi = ref(
   typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches,
 )
-const mobileToolsOpen = ref(false)
 let mobileMq = null
 
 const tabDefs = [
@@ -170,10 +169,7 @@ function syncMobileUi() {
   if (typeof window === 'undefined') return
   const next = window.matchMedia(MOBILE_MQ).matches
   isMobileUi.value = next
-  if (!next) {
-    mobileToolsOpen.value = false
-    return
-  }
+  if (!next) return
   if (kind.value === 'combined') kind.value = 'income'
   if (viewMode.value === 'visual') {
     viewMode.value = 'table'
@@ -183,7 +179,6 @@ function syncMobileUi() {
 
 watch(kind, (k) => {
   if (k === 'income') viewMode.value = 'table'
-  if (isMobileUi.value && k !== 'income') mobileToolsOpen.value = false
   loadStatement()
 })
 
@@ -292,19 +287,10 @@ onBeforeUnmount(() => {
             <span v-if="t.count" class="tab-count mono">{{ t.count }}</span>
           </button>
         </div>
-        <button
-          v-if="isMobileUi && showIncomeBasisToggle"
-          type="button"
-          class="mobile-tools-toggle"
-          :aria-expanded="mobileToolsOpen"
-          @click="mobileToolsOpen = !mobileToolsOpen"
-        >
-          {{ mobileToolsOpen ? '收合選項' : '單季／累計' }}
-          <span class="mobile-tools-chev" aria-hidden="true">{{ mobileToolsOpen ? '▴' : '▾' }}</span>
-        </button>
         <div
+          v-if="showIncomeBasisToggle || (!isMobileUi && kind !== 'income')"
           class="toolbar-row"
-          :class="{ 'toolbar-row--mobile-collapsed': isMobileUi && (!mobileToolsOpen || !showIncomeBasisToggle) }"
+          :class="{ 'toolbar-row--mobile-basis': isMobileUi && showIncomeBasisToggle }"
         >
           <div v-if="kind !== 'income'" class="view-bar view-bar--desktop">
             <span class="basis-label muted">顯示模式</span>
@@ -331,10 +317,10 @@ onBeforeUnmount(() => {
             v-if="showIncomeBasisToggle"
             class="basis-bar"
           >
-            <span class="basis-label muted">
+            <span class="basis-label muted basis-label--desktop">
               {{ kind === 'ratios' ? '比率計算' : '損益期間' }}
             </span>
-            <div class="basis-toggle">
+            <div class="basis-toggle" role="group" aria-label="損益期間">
               <button
                 type="button"
                 class="basis-btn"
@@ -640,12 +626,12 @@ h1 {
   display: none;
 }
 
-.mobile-tools-toggle {
+.mobile-table-hint {
   display: none;
 }
 
-.mobile-table-hint {
-  display: none;
+.basis-label--desktop {
+  display: inline;
 }
 
 .tagline--desktop {
@@ -828,53 +814,33 @@ h1 {
     padding: 0.55rem 0.15rem;
   }
 
-  .mobile-tools-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin: 0.15rem 0 0.35rem;
-    padding: 0.62rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: rgba(8, 15, 28, 0.65);
-    color: var(--aqua);
-    font-size: 0.86rem;
-    font-weight: 650;
-    cursor: pointer;
-  }
-
-  .mobile-tools-chev {
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
-
-  .toolbar-row--mobile-collapsed {
-    display: none;
-  }
-
-  .toolbar-row:not(.toolbar-row--mobile-collapsed) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.65rem;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: rgba(8, 15, 28, 0.4);
+  .toolbar-row--mobile-basis {
+    margin: 0.15rem 0 0.25rem;
   }
 
   .view-bar--desktop {
     display: none;
   }
 
+  .basis-label--desktop {
+    display: none;
+  }
+
   .basis-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.45rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .basis-toggle {
-    align-self: flex-start;
+    align-self: auto;
+  }
+
+  .basis-btn {
+    min-width: 4.5rem;
+    padding: 0.42rem 0.95rem;
+    font-size: 0.86rem;
+    font-weight: 650;
   }
 
   .basis-hint--desktop {
