@@ -95,11 +95,12 @@ function onEnter() {
         autocorrect="off"
         autocapitalize="off"
         spellcheck="false"
-        aria-label="輸入股票代號後按前往"
+        aria-label="輸入股票代號"
         :readonly="iosReadonlyUntilFocus"
         @input="onInput"
         @focus="onInputFocus"
       />
+      <button class="q-btn" type="submit" aria-label="查詢股票">Q</button>
     </form>
     <ul v-if="open" class="menu" role="listbox">
       <li
@@ -152,9 +153,32 @@ function onEnter() {
 
 .row {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr auto;
   align-items: center;
+  gap: 0.45rem;
   margin: 0;
+}
+
+.q-btn {
+  height: 38px;
+  min-height: 38px;
+  min-width: 2.6rem;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(212, 175, 110, 0.5);
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, rgba(212, 175, 110, 0.28), rgba(212, 175, 110, 0.08));
+  color: var(--gold, #e8c98a);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.q-btn:hover {
+  border-color: rgba(212, 175, 110, 0.85);
+  color: #f3e0b0;
 }
 
 .menu {
@@ -217,6 +241,13 @@ function onEnter() {
     min-height: 44px;
     height: 44px;
     padding: 0 0.75rem;
+  }
+
+  .q-btn {
+    height: 44px;
+    min-height: 44px;
+    min-width: 2.85rem;
+    font-size: 1.05rem;
   }
 
   .menu li {
