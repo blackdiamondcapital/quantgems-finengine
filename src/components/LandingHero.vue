@@ -107,12 +107,6 @@ onBeforeUnmount(() => {
           <button class="cta with-arrow" type="button" :disabled="!ready" @click="$emit('enter')">
             進入引擎 <span class="arrow">→</span>
           </button>
-          <button class="ghost screener-entry--desktop" type="button" :disabled="!ready" @click="$emit('goto-screener')">
-            財務選股
-          </button>
-          <button class="ghost" type="button" :disabled="!ready" @click="$emit('enter')">
-            以台積電示範
-          </button>
         </div>
       </div>
 
@@ -209,7 +203,7 @@ onBeforeUnmount(() => {
         先看趨勢，再查結構，最後驗證現金。QuantGems 讓每一次財報研究都有一致的起點。
       </p>
       <button class="cta" type="button" :disabled="!ready" @click="$emit('enter')">
-        用 2330 開始分析
+        進入引擎
       </button>
     </div>
     <ol class="steps">
