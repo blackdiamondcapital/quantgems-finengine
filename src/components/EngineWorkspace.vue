@@ -261,15 +261,11 @@ onBeforeUnmount(() => {
       <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
     </div>
 
-    <PeValuationCard
-      v-if="isMobileUi && overview?.valuation"
-      :valuation="overview.valuation"
-    />
-
     <HighlightStrip
-      v-if="kind !== 'income' && overview?.highlight"
+      v-if="overview?.highlight && (isMobileUi || kind !== 'income')"
       :highlight="overview.highlight"
       :ratios="overview.ratios"
+      :compact="isMobileUi"
     />
 
     <div class="statement-pane" :class="{ 'statement-pane--income': kind === 'income' }">
@@ -348,10 +344,9 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <RatioPeekBar
-          v-if="kind === 'income' && overview?.highlight"
+          v-if="!isMobileUi && kind === 'income' && overview?.highlight"
           :highlight="overview.highlight"
           :ratios="overview.ratios"
-          :compact="isMobileUi"
         />
         <p
           v-if="isMobileUi && kind !== 'income'"
@@ -375,6 +370,11 @@ onBeforeUnmount(() => {
           :loading="loadingStatement || loadingOverview"
           :income-basis="incomeBasis"
           :symbol="symbol"
+        />
+        <PeValuationCard
+          v-if="isMobileUi && overview?.valuation"
+          class="pe-card-below"
+          :valuation="overview.valuation"
         />
     </div>
   </section>
@@ -632,6 +632,10 @@ h1 {
 
 .basis-label--desktop {
   display: inline;
+}
+
+.pe-card-below {
+  margin-top: 0.85rem;
 }
 
 .tagline--desktop {

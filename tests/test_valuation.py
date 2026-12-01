@@ -31,6 +31,7 @@ def test_compute_pe_valuation_matches_mock_card():
     )
     assert result is not None
     assert result["periodQuarterLabel"] == "第三季"
+    assert result["latestSingleEps"] == 2.5
     assert result["ytdEps"] == 6.0
     assert result["ttmEps"] == 7.5
     assert result["ttmPe"] == 16.0

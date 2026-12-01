@@ -65,11 +65,11 @@ const rows = computed(() => {
 
 <style scoped>
 .pe-card {
-  margin: 0 0 1rem;
-  border: 1px solid rgba(212, 175, 110, 0.28);
-  border-radius: 12px;
+  margin: 0 0 0.75rem;
+  border: 1px solid rgba(212, 175, 110, 0.22);
+  border-radius: 8px;
   background:
-    linear-gradient(165deg, rgba(212, 175, 110, 0.1), rgba(8, 15, 28, 0.55) 42%, rgba(8, 15, 28, 0.72));
+    linear-gradient(165deg, rgba(212, 175, 110, 0.08), rgba(8, 15, 28, 0.5) 42%, rgba(8, 15, 28, 0.65));
   overflow: hidden;
 }
 
@@ -77,36 +77,36 @@ const rows = computed(() => {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem 0.55rem;
-  border-bottom: 1px solid rgba(212, 175, 110, 0.18);
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem 0.35rem;
+  border-bottom: 1px solid rgba(212, 175, 110, 0.14);
 }
 
 .pe-card__title {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--gold, #e8c98a);
 }
 
 .pe-card__sub {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   font-variant-numeric: tabular-nums;
 }
 
 .pe-card__list {
   margin: 0;
-  padding: 0.15rem 0;
+  padding: 0;
 }
 
 .pe-card__row {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 0.5rem 0.75rem;
+  gap: 0.35rem 0.5rem;
   align-items: baseline;
-  padding: 0.55rem 0.9rem;
+  padding: 0.34rem 0.65rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -116,7 +116,7 @@ const rows = computed(() => {
 
 .pe-card__row dt {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.72rem;
   color: var(--muted);
   letter-spacing: 0.02em;
 }
@@ -124,7 +124,7 @@ const rows = computed(() => {
 .pe-card__row dd {
   margin: 0;
   text-align: right;
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--paper);
@@ -139,15 +139,15 @@ const rows = computed(() => {
 }
 
 .pe-card__row--emphasize dd {
-  font-size: 1.12rem;
+  font-size: 0.92rem;
   font-weight: 700;
 }
 
 .pe-card__note {
   margin: 0;
-  padding: 0.45rem 0.9rem 0.7rem;
-  font-size: 0.72rem;
-  line-height: 1.4;
-  border-top: 1px solid rgba(212, 175, 110, 0.12);
+  padding: 0.3rem 0.65rem 0.45rem;
+  font-size: 0.62rem;
+  line-height: 1.35;
+  border-top: 1px solid rgba(212, 175, 110, 0.1);
 }
 </style>

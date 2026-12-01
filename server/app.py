@@ -205,7 +205,7 @@ def enrich_highlight_ratios(hl: dict, ratio_row: Optional[dict] = None) -> dict:
     for key, val in computed.items():
         from_table = ratio_row.get(key) if same_period and ratio_row else None
         hl[key] = to_number(from_table) if from_table is not None else val
-    for key in ("roic", "interest_coverage", "current_ratio"):
+    for key in ("roic", "interest_coverage", "current_ratio", "revenue_yoy"):
         from_table = ratio_row.get(key) if same_period and ratio_row else None
         num = to_number(from_table)
         if num is not None:
@@ -263,6 +263,98 @@ def fetch_latest_close(code: str) -> tuple[Optional[float], Any]:
                 return to_number(row.get("close_price")), row.get("date")
     except Exception:
         return None, None
+
+
+def _normalize_year_month(ym: Any) -> Optional[str]:
+    if ym is None:
+        return None
+    s = str(ym)
+    if len(s) == 5 and s.isdigit():
+        # 民國年月 → 西元 YYYY-MM
+        ad = int(s[:3]) + 1911
+        return f"{ad}-{s[3:]}"
+    return s
+
+
+def _normalize_pct_ratio(raw: Any) -> Optional[float]:
+    """把 59.7 或 0.597 統一成比率（0.597）。"""
+    n = to_number(raw)
+    if n is None:
+        return None
+    if abs(n) > 1.5:
+        return n / 100.0
+    return n
+
+
+def fetch_monthly_revenue(code: str) -> dict:
+    """讀最新月營收與月營收成長率（YoY）。沒有表時回空欄位。"""
+    empty = {
+        "revenue": None,
+        "yearMonth": None,
+        "yoy": None,
+    }
+    candidates = [
+        (
+            """
+            SELECT revenue, year_month, yoy
+            FROM tw_monthly_revenue
+            WHERE code = %s OR code = ANY(%s)
+            ORDER BY year_month DESC
+            LIMIT 1
+            """,
+            (code, _price_symbol_candidates(code)),
+        ),
+        (
+            """
+            SELECT
+              "當月營收" AS revenue,
+              "資料年月" AS year_month,
+              "營業收入-去年同月增減(%)" AS yoy
+            FROM tw_stock_monthly_revenue
+            WHERE "公司代號" = %s
+            ORDER BY "資料年月" DESC
+            LIMIT 1
+            """,
+            (code,),
+        ),
+        (
+            """
+            SELECT
+              "當月營收" AS revenue,
+              "資料年月" AS year_month,
+              "去年同月增減(%)" AS yoy
+            FROM tw_stock_monthly_revenue
+            WHERE "公司代號" = %s
+            ORDER BY "資料年月" DESC
+            LIMIT 1
+            """,
+            (code,),
+        ),
+    ]
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                for sql, binds in candidates:
+                    try:
+                        cur.execute(sql, binds)
+                        row = cur.fetchone()
+                    except Exception:
+                        conn.rollback()
+                        continue
+                    if not row:
+                        continue
+                    rev = to_number(row.get("revenue"))
+                    # MOPS 月營收常以「千元」入庫；數值偏小時放大
+                    if rev is not None and rev < 1e9:
+                        rev = rev * 1000.0
+                    return {
+                        "revenue": rev,
+                        "yearMonth": _normalize_year_month(row.get("year_month")),
+                        "yoy": _normalize_pct_ratio(row.get("yoy")),
+                    }
+    except Exception:
+        return empty
+    return empty
 
 
 def build_overview_valuation(code: str, periods: list[str], latest: Optional[str]) -> Optional[dict]:
@@ -525,20 +617,35 @@ def report_overview(code: str):
                 )
                 highlight = cur.fetchone()
 
-            cur.execute(
-                f"""
+            ratio_sql = f"""
                 SELECT period, gross_margin, op_margin, net_margin, roa, roe,
                        debt_ratio, current_ratio, quick_ratio,
-                       roic, interest_coverage,
+                       roic, interest_coverage, revenue_yoy,
                        revenue, gross_profit, op_profit, net_profit, assets, equity
                 FROM {ratios_t}
                 WHERE symbol = %s OR symbol = %s
                    OR REPLACE(REPLACE(symbol, '.TWO', ''), '.TW', '') = %s
                 ORDER BY period DESC
                 LIMIT 16
-                """,
-                (rsym, code, code),
-            )
+            """
+            try:
+                cur.execute(ratio_sql, (rsym, code, code))
+            except Exception:
+                conn.rollback()
+                cur.execute(
+                    f"""
+                    SELECT period, gross_margin, op_margin, net_margin, roa, roe,
+                           debt_ratio, current_ratio, quick_ratio,
+                           roic, interest_coverage,
+                           revenue, gross_profit, op_profit, net_profit, assets, equity
+                    FROM {ratios_t}
+                    WHERE symbol = %s OR symbol = %s
+                       OR REPLACE(REPLACE(symbol, '.TWO', ''), '.TW', '') = %s
+                    ORDER BY period DESC
+                    LIMIT 16
+                    """,
+                    (rsym, code, code),
+                )
             ratios = [serialize_row(r) for r in cur.fetchall()]
 
     symbol = serialize_row(meta_row) if meta_row else {
@@ -586,6 +693,25 @@ def report_overview(code: str):
         hl = enrich_highlight_ratios(hl, matched_ratio)
 
     valuation = build_overview_valuation(code, periods, latest)
+    monthly = fetch_monthly_revenue(code)
+
+    if hl:
+        if valuation:
+            hl["est_pe"] = valuation.get("estPe")
+            hl["est_annual_eps"] = valuation.get("estAnnualEps")
+            hl["ttm_pe"] = valuation.get("ttmPe")
+            hl["close_price"] = valuation.get("closePrice")
+            if valuation.get("latestSingleEps") is not None:
+                hl["eps_single"] = valuation.get("latestSingleEps")
+            if valuation.get("ytdEps") is not None:
+                hl["eps_cumulative"] = valuation.get("ytdEps")
+        if hl.get("eps_single") is None:
+            hl["eps_single"] = hl.get("eps")
+        if hl.get("eps_cumulative") is None:
+            hl["eps_cumulative"] = hl.get("eps")
+        hl["monthly_revenue"] = monthly.get("revenue")
+        hl["monthly_revenue_yoy"] = monthly.get("yoy")
+        hl["monthlyRevenuePeriod"] = monthly.get("yearMonth")
 
     return jsonify(
         {
