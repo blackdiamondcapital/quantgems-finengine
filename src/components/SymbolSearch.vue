@@ -83,11 +83,11 @@ function onEnter() {
 <template>
   <div class="search" @keydown.escape="open = false">
     <label class="label muted" for="symbol-q">股票代號</label>
-    <div class="row">
+    <form class="row" @submit.prevent="onEnter">
       <input
         id="symbol-q"
         v-model="q"
-        type="text"
+        type="search"
         inputmode="search"
         enterkeyhint="go"
         placeholder="股票代號"
@@ -95,13 +95,12 @@ function onEnter() {
         autocorrect="off"
         autocapitalize="off"
         spellcheck="false"
+        aria-label="輸入股票代號後按前往"
         :readonly="iosReadonlyUntilFocus"
         @input="onInput"
         @focus="onInputFocus"
-        @keydown.enter.prevent="onEnter"
       />
-      <button class="cta" type="button" @click="onEnter">載入</button>
-    </div>
+    </form>
     <ul v-if="open" class="menu" role="listbox">
       <li
         v-for="item in items"
@@ -153,19 +152,9 @@ function onEnter() {
 
 .row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr;
   align-items: center;
-  gap: 0.45rem;
-}
-
-.row button.cta {
-  height: 38px;
-  min-height: 38px;
-  min-width: 0;
-  padding: 0 0.85rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  margin: 0;
 }
 
 .menu {
@@ -228,13 +217,6 @@ function onEnter() {
     min-height: 44px;
     height: 44px;
     padding: 0 0.75rem;
-  }
-
-  .row button.cta {
-    height: 36px;
-    min-height: 36px;
-    padding: 0 0.7rem;
-    font-size: 0.78rem;
   }
 
   .menu li {
