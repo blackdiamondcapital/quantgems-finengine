@@ -9,6 +9,7 @@ import StatementTable from './StatementTable.vue'
 import VisualPanel from './VisualPanel.vue'
 import AuthBar from './AuthBar.vue'
 import { MAIN_SITE_URL } from '../lib/siteLinks'
+import { compactPeriodLabel } from '../utils/periodLabel'
 
 const props = defineProps({
   seedCode: { type: String, default: '2330' },
@@ -78,6 +79,10 @@ const showIncomeBasisToggle = computed(() => {
   if (isMobileUi.value) return kind.value === 'income'
   return kind.value === 'income' || kind.value === 'combined' || kind.value === 'ratios'
 })
+
+const latestPeriodDisplay = computed(() =>
+  compactPeriodLabel(overview.value?.latestPeriod),
+)
 
 async function loadMeta() {
   try {
@@ -274,7 +279,7 @@ onBeforeUnmount(() => {
         <p class="muted meta">
           <span v-if="symbol.market">{{ symbol.market }}</span>
           <span v-if="symbol.industry"> · {{ symbol.industry }}</span>
-          <span v-if="overview?.latestPeriod" class="meta-period"> · 最新 {{ overview.latestPeriod }}</span>
+          <span v-if="latestPeriodDisplay" class="meta-period"> · 最新 {{ latestPeriodDisplay }}</span>
         </p>
       </div>
       <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
@@ -621,6 +626,13 @@ h1 {
   font-size: 0.88rem;
 }
 
+.meta-period {
+  color: rgba(247, 237, 212, 0.92);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
 .tagline {
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -866,7 +878,13 @@ h1 {
 
   .identity .meta {
     margin-top: 0.18rem;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .identity .meta-period {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--paper, #f7edd4);
   }
 
   .identity .meta span:not(:first-child):not(.meta-period) {
@@ -889,7 +907,7 @@ h1 {
   }
 
   .tabs--under-name {
-    gap: 0.55rem;
+    gap: 0.95rem;
     margin-top: 0.4rem;
     padding-bottom: 0.05rem;
   }
@@ -897,7 +915,7 @@ h1 {
   .tabs--under-name .tab {
     font-size: 0.82rem;
     letter-spacing: 0.02em;
-    padding: 0.42rem 0.06rem 0.38rem;
+    padding: 0.42rem 0.12rem 0.38rem;
     color: rgba(247, 237, 212, 0.9);
     font-weight: 600;
   }

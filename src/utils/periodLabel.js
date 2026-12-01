@@ -18,3 +18,14 @@ export function displayPeriodLabel(periodValue, apiLabel, { cumulative = false }
   }
   return apiLabel || p
 }
+
+/** 概覽「最新」期別：202603 → 2026Q3 */
+export function compactPeriodLabel(periodValue) {
+  const p = String(periodValue || '')
+  if (/^\d{6}$/.test(p)) {
+    const y = p.slice(0, 4)
+    const q = parseInt(p.slice(4, 6), 10)
+    if (q >= 1 && q <= 4) return `${y}Q${q}`
+  }
+  return p
+}
