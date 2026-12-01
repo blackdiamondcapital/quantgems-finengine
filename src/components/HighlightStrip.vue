@@ -5,7 +5,7 @@ import { formatMoney, formatRatio } from '../utils/format'
 const props = defineProps({
   highlight: { type: Object, default: null },
   ratios: { type: Array, default: () => [] },
-  /** 手機：進引擎緊湊摘要（10 欄） */
+  /** 手機：財務現況緊湊摘要（10 欄） */
   compact: { type: Boolean, default: false },
 })
 
@@ -174,51 +174,61 @@ const tiles = computed(() => {
 }
 
 .strip--compact {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 0.55rem;
-  border: 1px solid rgba(212, 175, 110, 0.18);
-  border-radius: 8px;
-  overflow: hidden;
-  background: rgba(8, 15, 28, 0.28);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0.75rem 0 0;
+  padding: 0.55rem;
+  border: 1px solid rgba(212, 175, 110, 0.28);
+  border-radius: 10px;
+  background:
+    linear-gradient(165deg, rgba(212, 175, 110, 0.08), rgba(8, 15, 28, 0.42) 48%, rgba(8, 15, 28, 0.58));
+  overflow: visible;
 }
 
 .strip--compact .tile {
-  padding: 0.32rem 0.4rem 0.34rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.72rem 0.7rem 0.68rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  background: rgba(8, 15, 28, 0.35);
+  min-height: 4.35rem;
 }
 
-.strip--compact .tile:nth-child(3n) {
-  border-right: none;
-}
-
+.strip--compact .tile:nth-child(3n),
 .strip--compact .tile:nth-child(n + 10) {
-  border-bottom: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .strip--compact .k {
-  font-size: 0.64rem;
+  font-size: 0.78rem;
   font-weight: 650;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  color: rgba(247, 237, 212, 0.92);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: var(--gold, #e8c98a);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
 }
 
 .strip--compact .v {
-  margin-top: 0.12rem;
-  font-size: 0.8rem;
-  line-height: 1.15;
+  margin-top: 0.35rem;
+  font-size: 1.02rem;
+  line-height: 1.25;
   color: var(--paper, #f7edd4);
 }
 
 .strip--compact .tile--accent .k {
-  color: rgba(232, 201, 138, 0.98);
+  color: var(--gold, #e8c98a);
+}
+
+.strip--compact .tile--accent .v {
+  color: var(--gold, #e8c98a);
 }
 
 .strip--compact .s {
-  display: none;
+  display: block;
+  margin-top: 0.22rem;
+  font-size: 0.68rem;
+  color: rgba(232, 201, 138, 0.62);
 }
 </style>
