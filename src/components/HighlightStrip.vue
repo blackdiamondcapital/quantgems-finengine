@@ -5,16 +5,11 @@ import { formatMoney, formatRatio } from '../utils/format'
 const props = defineProps({
   highlight: { type: Object, default: null },
   ratios: { type: Array, default: () => [] },
-  /** 手機：緊湊格線，含本益比／現金流等加值欄位 */
+  /** 手機：緊湊格線，含現金流／月營收等加值欄位（本益比另置底部表單） */
   compact: { type: Boolean, default: false },
 })
 
 const latestRatio = computed(() => props.ratios?.[0] || null)
-
-function fmtPe(v) {
-  if (v == null || Number.isNaN(Number(v))) return '—'
-  return `${Number(v).toFixed(2)} 倍`
-}
 
 function fmtYoy(v) {
   if (v == null || Number.isNaN(Number(v))) return '—'
@@ -30,7 +25,6 @@ const tiles = computed(() => {
   const interestCoverage = h.interest_coverage ?? r.interest_coverage
   const revenueYoy = h.revenue_yoy ?? r.revenue_yoy
   const cfo = h.cfo
-  const estPe = h.est_pe
   const monthly = h.monthly_revenue
   const monthlySub = h.monthlyRevenueApprox
     ? '季÷3'
@@ -43,7 +37,6 @@ const tiles = computed(() => {
       { k: '本期淨利', v: formatMoney(h.net_profit), sub: period },
       { k: 'EPS', v: formatMoney(h.eps, { isEps: true }), sub: '基本' },
       { k: '營業現金流', v: formatMoney(cfo), sub: period },
-      { k: '粗估本益比', v: fmtPe(estPe), sub: '研究用', accent: true },
       { k: '月營收', v: formatMoney(monthly), sub: monthlySub },
       { k: '年營收成長', v: fmtYoy(revenueYoy), sub: period },
       { k: '利息倍數', v: formatRatio('interest_coverage', interestCoverage), sub: period },
@@ -192,7 +185,7 @@ const tiles = computed(() => {
   border-right: none;
 }
 
-.strip--compact .tile:nth-last-child(-n + 3) {
+.strip--compact .tile:nth-child(n + 7) {
   border-bottom: none;
 }
 

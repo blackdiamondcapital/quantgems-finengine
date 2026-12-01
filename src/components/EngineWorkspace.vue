@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import SymbolSearch from './SymbolSearch.vue'
 import HighlightStrip from './HighlightStrip.vue'
+import PeValuationCard from './PeValuationCard.vue'
 import RatioPeekBar from './RatioPeekBar.vue'
 import StatementTable from './StatementTable.vue'
 import VisualPanel from './VisualPanel.vue'
@@ -370,6 +371,11 @@ onBeforeUnmount(() => {
           :income-basis="incomeBasis"
           :symbol="symbol"
         />
+        <PeValuationCard
+          v-if="isMobileUi && overview?.valuation"
+          class="pe-card-below"
+          :valuation="overview.valuation"
+        />
     </div>
   </section>
 </template>
@@ -626,6 +632,10 @@ h1 {
 
 .basis-label--desktop {
   display: inline;
+}
+
+.pe-card-below {
+  margin-top: 0.85rem;
 }
 
 .tagline--desktop {
