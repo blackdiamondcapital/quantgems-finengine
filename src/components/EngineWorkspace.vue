@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import SymbolSearch from './SymbolSearch.vue'
 import HighlightStrip from './HighlightStrip.vue'
+import PeValuationCard from './PeValuationCard.vue'
 import RatioPeekBar from './RatioPeekBar.vue'
 import StatementTable from './StatementTable.vue'
 import VisualPanel from './VisualPanel.vue'
@@ -52,13 +53,25 @@ const tabs = computed(() => {
 
 const statementLimit = computed(() => {
   if (viewMode.value === 'visual') return 12
-  if (isMobileUi.value) return 3
+  if (isMobileUi.value) {
+    // 手機損益維持近四季；資產／現金／比率仍精簡三期
+    return kind.value === 'income' ? 4 : 3
+  }
   return 8
 })
 const statementFull = computed(() => {
   if (viewMode.value === 'visual') return true
   if (kind.value === 'income') return true
   return !isMobileUi.value && showAllFields.value
+})
+/** 手機僅損益表支援單季／累計；資產、現金、比率用時點／單季口徑 */
+const statementBasis = computed(() => {
+  if (isMobileUi.value && kind.value !== 'income') return 'single'
+  return incomeBasis.value
+})
+const showIncomeBasisToggle = computed(() => {
+  if (isMobileUi.value) return kind.value === 'income'
+  return kind.value === 'income' || kind.value === 'combined' || kind.value === 'ratios'
 })
 
 async function loadMeta() {
@@ -82,7 +95,7 @@ async function loadAll(nextCode) {
     symbol.value = ov.symbol
     const st = await api.statement(c, kind.value, statementLimit.value, {
       full: statementFull.value,
-      basis: incomeBasis.value,
+      basis: statementBasis.value,
     })
     statement.value = st
   } catch (e) {
@@ -102,7 +115,7 @@ async function loadStatement() {
   try {
     statement.value = await api.statement(code.value, kind.value, statementLimit.value, {
       full: statementFull.value,
-      basis: incomeBasis.value,
+      basis: statementBasis.value,
     })
   } catch (e) {
     error.value = e?.message || '報表載入失敗'
@@ -170,6 +183,7 @@ function syncMobileUi() {
 
 watch(kind, (k) => {
   if (k === 'income') viewMode.value = 'table'
+  if (isMobileUi.value && k !== 'income') mobileToolsOpen.value = false
   loadStatement()
 })
 
@@ -252,6 +266,11 @@ onBeforeUnmount(() => {
       <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
     </div>
 
+    <PeValuationCard
+      v-if="isMobileUi && overview?.valuation"
+      :valuation="overview.valuation"
+    />
+
     <HighlightStrip
       v-if="kind !== 'income' && overview?.highlight"
       :highlight="overview.highlight"
@@ -274,7 +293,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <button
-          v-if="isMobileUi"
+          v-if="isMobileUi && showIncomeBasisToggle"
           type="button"
           class="mobile-tools-toggle"
           :aria-expanded="mobileToolsOpen"
@@ -285,7 +304,7 @@ onBeforeUnmount(() => {
         </button>
         <div
           class="toolbar-row"
-          :class="{ 'toolbar-row--mobile-collapsed': isMobileUi && !mobileToolsOpen }"
+          :class="{ 'toolbar-row--mobile-collapsed': isMobileUi && (!mobileToolsOpen || !showIncomeBasisToggle) }"
         >
           <div v-if="kind !== 'income'" class="view-bar view-bar--desktop">
             <span class="basis-label muted">顯示模式</span>
@@ -309,7 +328,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div
-            v-if="kind === 'income' || kind === 'combined' || kind === 'ratios'"
+            v-if="showIncomeBasisToggle"
             class="basis-bar"
           >
             <span class="basis-label muted">
