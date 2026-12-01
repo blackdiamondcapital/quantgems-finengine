@@ -259,7 +259,8 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="search-block">
-      <SymbolSearch :initial="code" @select="onSelect" />
+      <!-- 手機不預填代號，讓輸入框顯示「股票代號」提示 -->
+      <SymbolSearch :initial="isMobileUi ? '' : code" @select="onSelect" />
     </div>
 
     <div v-if="error" class="error">{{ error }}</div>
@@ -872,23 +873,27 @@ h1 {
   }
 
   .tabs--under-name {
-    gap: 1rem;
-    margin-top: 0.75rem;
-    padding-bottom: 0.12rem;
+    gap: 0.55rem;
+    margin-top: 0.4rem;
+    padding-bottom: 0.05rem;
   }
 
   .tabs--under-name .tab {
-    font-size: 1.18rem;
-    letter-spacing: 0.03em;
-    padding: 0.7rem 0.1rem 0.62rem;
-    color: rgba(247, 237, 212, 0.94);
-    font-weight: 650;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    padding: 0.42rem 0.06rem 0.38rem;
+    color: rgba(247, 237, 212, 0.9);
+    font-weight: 600;
   }
 
   .tabs--under-name .tab.active {
     color: var(--gold, #e8c98a);
     border-bottom-color: var(--gold, #e8c98a);
-    font-weight: 780;
+    font-weight: 700;
+  }
+
+  .statement-pane--status {
+    margin-top: 0.35rem;
   }
 
   .toolbar-row--mobile-basis {

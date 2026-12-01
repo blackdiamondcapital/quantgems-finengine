@@ -128,6 +128,27 @@ function onEnter() {
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   margin-bottom: 0.45rem;
+  color: var(--gold, #e8c98a);
+}
+
+@media (max-width: 767px) {
+  .label {
+    /* 手機改以輸入框 placeholder「股票代號」為主 */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .row input::placeholder {
+    color: rgba(247, 237, 212, 0.72);
+    opacity: 1;
+  }
 }
 
 .row {
