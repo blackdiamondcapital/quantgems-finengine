@@ -205,7 +205,7 @@ def enrich_highlight_ratios(hl: dict, ratio_row: Optional[dict] = None) -> dict:
     for key, val in computed.items():
         from_table = ratio_row.get(key) if same_period and ratio_row else None
         hl[key] = to_number(from_table) if from_table is not None else val
-    for key in ("roic", "interest_coverage", "current_ratio"):
+    for key in ("roic", "interest_coverage", "current_ratio", "revenue_yoy"):
         from_table = ratio_row.get(key) if same_period and ratio_row else None
         num = to_number(from_table)
         if num is not None:
@@ -263,6 +263,75 @@ def fetch_latest_close(code: str) -> tuple[Optional[float], Any]:
                 return to_number(row.get("close_price")), row.get("date")
     except Exception:
         return None, None
+
+
+def fetch_monthly_revenue(code: str) -> tuple[Optional[float], Optional[str]]:
+    """讀最新月營收。優先資料庫；沒有表時回 (None, None)。"""
+    candidates = [
+        (
+            "tw_monthly_revenue",
+            """
+            SELECT revenue, year_month
+            FROM tw_monthly_revenue
+            WHERE code = %s OR code = ANY(%s)
+            ORDER BY year_month DESC
+            LIMIT 1
+            """,
+            (code, _price_symbol_candidates(code)),
+            "revenue",
+            "year_month",
+        ),
+        (
+            "tw_stock_monthly_revenue",
+            """
+            SELECT "當月營收" AS revenue, "資料年月" AS year_month
+            FROM tw_stock_monthly_revenue
+            WHERE "公司代號" = %s
+            ORDER BY "資料年月" DESC
+            LIMIT 1
+            """,
+            (code,),
+            "revenue",
+            "year_month",
+        ),
+    ]
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                for _table, sql, binds, rev_key, ym_key in candidates:
+                    try:
+                        cur.execute(sql, binds)
+                        row = cur.fetchone()
+                    except Exception:
+                        conn.rollback()
+                        continue
+                    if not row:
+                        continue
+                    rev = to_number(row.get(rev_key))
+                    ym = row.get(ym_key)
+                    # MOPS 月營收常以「千元」入庫；數值偏小時放大
+                    if rev is not None and rev < 1e9:
+                        rev = rev * 1000.0
+                    ym_out = None
+                    if ym is not None:
+                        s = str(ym)
+                        if len(s) == 5 and s.isdigit():
+                            # 民國年月 → 西元 YYYY-MM
+                            ad = int(s[:3]) + 1911
+                            ym_out = f"{ad}-{s[3:]}"
+                        else:
+                            ym_out = s
+                    return rev, ym_out
+    except Exception:
+        return None, None
+    return None, None
+
+
+def approx_monthly_from_quarter(revenue: Any) -> Optional[float]:
+    rev = to_number(revenue)
+    if rev is None:
+        return None
+    return rev / 3.0
 
 
 def build_overview_valuation(code: str, periods: list[str], latest: Optional[str]) -> Optional[dict]:
@@ -525,20 +594,35 @@ def report_overview(code: str):
                 )
                 highlight = cur.fetchone()
 
-            cur.execute(
-                f"""
+            ratio_sql = f"""
                 SELECT period, gross_margin, op_margin, net_margin, roa, roe,
                        debt_ratio, current_ratio, quick_ratio,
-                       roic, interest_coverage,
+                       roic, interest_coverage, revenue_yoy,
                        revenue, gross_profit, op_profit, net_profit, assets, equity
                 FROM {ratios_t}
                 WHERE symbol = %s OR symbol = %s
                    OR REPLACE(REPLACE(symbol, '.TWO', ''), '.TW', '') = %s
                 ORDER BY period DESC
                 LIMIT 16
-                """,
-                (rsym, code, code),
-            )
+            """
+            try:
+                cur.execute(ratio_sql, (rsym, code, code))
+            except Exception:
+                conn.rollback()
+                cur.execute(
+                    f"""
+                    SELECT period, gross_margin, op_margin, net_margin, roa, roe,
+                           debt_ratio, current_ratio, quick_ratio,
+                           roic, interest_coverage,
+                           revenue, gross_profit, op_profit, net_profit, assets, equity
+                    FROM {ratios_t}
+                    WHERE symbol = %s OR symbol = %s
+                       OR REPLACE(REPLACE(symbol, '.TWO', ''), '.TW', '') = %s
+                    ORDER BY period DESC
+                    LIMIT 16
+                    """,
+                    (rsym, code, code),
+                )
             ratios = [serialize_row(r) for r in cur.fetchall()]
 
     symbol = serialize_row(meta_row) if meta_row else {
@@ -586,6 +670,22 @@ def report_overview(code: str):
         hl = enrich_highlight_ratios(hl, matched_ratio)
 
     valuation = build_overview_valuation(code, periods, latest)
+    monthly_revenue, monthly_ym = fetch_monthly_revenue(code)
+    monthly_approx = False
+    if monthly_revenue is None and hl:
+        monthly_revenue = approx_monthly_from_quarter(hl.get("revenue"))
+        monthly_approx = monthly_revenue is not None
+        monthly_ym = None
+
+    if hl:
+        if valuation:
+            hl["est_pe"] = valuation.get("estPe")
+            hl["est_annual_eps"] = valuation.get("estAnnualEps")
+            hl["ttm_pe"] = valuation.get("ttmPe")
+            hl["close_price"] = valuation.get("closePrice")
+        hl["monthly_revenue"] = monthly_revenue
+        hl["monthlyRevenueApprox"] = monthly_approx
+        hl["monthlyRevenuePeriod"] = monthly_ym
 
     return jsonify(
         {
