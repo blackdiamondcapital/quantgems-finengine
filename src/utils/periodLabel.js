@@ -1,7 +1,7 @@
 /**
  * 累計損益表頭：
- * - Q1 仍顯示「2026 Q1」（首季不必寫 1-3月合計）
- * - Q2 起為「2026 1-6月」等（只顯示兩季時，各欄仍依該季對應區間命名）
+ * - Q1／Q4 顯示「2025 Q1」「2025 Q4」（全年累計仍稱 Q4）
+ * - Q2／Q3 顯示「2025 1-6月」「2025 1-9月」以區分累計區間
  */
 export function displayPeriodLabel(periodValue, apiLabel, { cumulative = false } = {}) {
   if (!cumulative) return apiLabel || String(periodValue || '')
@@ -10,8 +10,8 @@ export function displayPeriodLabel(periodValue, apiLabel, { cumulative = false }
   if (p.length >= 6 && /^\d{6}$/.test(p)) {
     const y = p.slice(0, 4)
     const q = parseInt(p.slice(4, 6), 10)
-    if (q === 1) return `${y} Q1`
-    const ranges = { 2: '1-6', 3: '1-9', 4: '1-12' }
+    if (q === 1 || q === 4) return `${y} Q${q}`
+    const ranges = { 2: '1-6', 3: '1-9' }
     const range = ranges[q]
     // 年與區間之間允許斷行，避免表頭被固定科目欄遮住
     if (range) return `${y}\u200b ${range}月`
