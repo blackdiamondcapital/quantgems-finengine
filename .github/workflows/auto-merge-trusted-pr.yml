@@ -28,13 +28,25 @@ jobs:
         startsWith(github.event.pull_request.head.ref, 'cursor/')
       )
     steps:
-      - name: Wait for required checks (incl. Vercel)
-        uses: lewagon/wait-on-check-action@v1.3.4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          wait-interval: 25
-          running-workflow-name: auto-merge-trusted-pr.yml
+      # 只等 commit status（Vercel），勿用「等全部 check」否則會等自己的 auto-merge job 造成死鎖
+      - name: Wait for Vercel deployment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA="${{ github.event.pull_request.head.sha }}"
+          REPO="${{ github.repository }}"
+          for _ in $(seq 1 48); do
+            STATE="$(gh api "repos/${REPO}/commits/${SHA}/status" --jq .state)"
+            echo "commit ${SHA} combined status: ${STATE}"
+            case "${STATE}" in
+              success) exit 0 ;;
+              failure|error) exit 1 ;;
+            esac
+            sleep 25
+          done
+          echo "Timed out waiting for Vercel"
+          exit 1
 
       - name: Merge pull request
         env:
