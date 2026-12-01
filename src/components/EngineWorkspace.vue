@@ -35,10 +35,10 @@ const isMobileUi = ref(
 let mobileMq = null
 
 const tabDefs = [
+  { id: 'status', label: '財務現況', short: '財務現況', mobileOnly: true },
   { id: 'income', label: '損益表', short: '損益' },
-  { id: 'status', label: '財務現況', short: '現況', mobileOnly: true },
   { id: 'balance', label: '資產負債', short: '資產' },
-  { id: 'cashflow', label: '現金流量', short: '現金' },
+  { id: 'cashflow', label: '現金流量', short: '現金', hideOnMobile: true },
   { id: 'pe', label: '個股本益比', short: '本益比', mobileOnly: true },
   { id: 'ratios', label: '財務比率', short: '比率' },
   { id: 'combined', label: '綜合報表', short: '綜合' },
@@ -48,7 +48,7 @@ const isMobilePaneKind = (k) => k === 'pe' || k === 'status'
 
 const tabs = computed(() => {
   const defs = isMobileUi.value
-    ? tabDefs.filter((t) => t.id !== 'combined')
+    ? tabDefs.filter((t) => t.id !== 'combined' && !t.hideOnMobile)
     : tabDefs.filter((t) => !t.mobileOnly)
   return defs.map((t) => ({
     ...t,
@@ -187,7 +187,7 @@ function syncMobileUi() {
     if (isMobilePaneKind(kind.value)) kind.value = 'income'
     return
   }
-  if (kind.value === 'combined') kind.value = 'income'
+  if (kind.value === 'combined' || kind.value === 'cashflow') kind.value = 'status'
   if (viewMode.value === 'visual') {
     viewMode.value = 'table'
     loadStatement()
@@ -201,6 +201,7 @@ watch(kind, (k) => {
 
 onMounted(async () => {
   syncMobileUi()
+  if (isMobileUi.value) kind.value = 'status'
   if (typeof window !== 'undefined') {
     mobileMq = window.matchMedia(MOBILE_MQ)
     mobileMq.addEventListener('change', syncMobileUi)
@@ -278,6 +279,23 @@ onBeforeUnmount(() => {
       <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
     </div>
 
+    <div v-if="symbol" class="tabs tabs--under-name" role="tablist" aria-label="報表分頁">
+      <button
+        v-for="t in tabs"
+        :key="t.id"
+        class="tab"
+        :class="{ active: kind === t.id }"
+        type="button"
+        role="tab"
+        :aria-selected="kind === t.id"
+        @click="kind = t.id"
+      >
+        <span class="tab-text tab-text--full">{{ t.label }}</span>
+        <span class="tab-text tab-text--short">{{ t.short }}</span>
+        <span v-if="t.count" class="tab-count mono">{{ t.count }}</span>
+      </button>
+    </div>
+
     <HighlightStrip
       v-if="!isMobileUi && overview?.highlight && kind !== 'income'"
       :highlight="overview.highlight"
@@ -292,20 +310,6 @@ onBeforeUnmount(() => {
         'statement-pane--status': kind === 'status',
       }"
     >
-        <div class="tabs">
-          <button
-            v-for="t in tabs"
-            :key="t.id"
-            class="tab"
-            :class="{ active: kind === t.id }"
-            type="button"
-            @click="kind = t.id"
-          >
-            <span class="tab-text tab-text--full">{{ t.label }}</span>
-            <span class="tab-text tab-text--short">{{ t.short }}</span>
-            <span v-if="t.count" class="tab-count mono">{{ t.count }}</span>
-          </button>
-        </div>
         <template v-if="kind === 'status'">
           <HighlightStrip
             v-if="overview?.highlight"
@@ -625,28 +629,40 @@ h1 {
 .statement-pane {
   display: grid;
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 0.85rem;
   min-width: 0;
 }
 
 .statement-pane--income {
-  margin-top: 0.85rem;
+  margin-top: 0.65rem;
   gap: 0.55rem;
 }
 
-.tabs {
+.tabs--under-name {
   display: flex;
   flex-wrap: nowrap;
   gap: 1.35rem;
+  margin-top: 0.55rem;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
 
-.tabs .tab {
+.tabs--under-name .tab {
   flex: 0 0 auto;
   white-space: nowrap;
+  color: rgba(247, 237, 212, 0.78);
+  font-weight: 600;
+}
+
+.tabs--under-name .tab.active {
+  color: var(--gold, #e8c98a);
+  font-weight: 700;
+}
+
+.tabs--under-name .tab:hover:not(.active) {
+  color: var(--paper, #f7edd4);
 }
 
 .tab-count {
@@ -817,10 +833,6 @@ h1 {
     order: -1;
   }
 
-  .tabs {
-    gap: 0.85rem;
-  }
-
   .tab-count { display: none; }
 
   .basis-hint {
@@ -836,12 +848,19 @@ h1 {
     display: none;
   }
 
+  .identity {
+    margin-bottom: 0;
+  }
+
   .identity .meta span:not(:first-child):not(.meta-period) {
     display: none;
   }
 
-  .statement-pane--income {
-    margin-top: 0.35rem;
+  .statement-pane,
+  .statement-pane--income,
+  .statement-pane--pe,
+  .statement-pane--status {
+    margin-top: 0.55rem;
   }
 
   .tab-text--full {
@@ -852,14 +871,24 @@ h1 {
     display: inline;
   }
 
-  .tabs {
-    gap: 0.65rem;
-    padding-bottom: 0.15rem;
+  .tabs--under-name {
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-bottom: 0.12rem;
   }
 
-  .tab {
-    font-size: 0.88rem;
-    padding: 0.55rem 0.15rem;
+  .tabs--under-name .tab {
+    font-size: 1.18rem;
+    letter-spacing: 0.03em;
+    padding: 0.7rem 0.1rem 0.62rem;
+    color: rgba(247, 237, 212, 0.94);
+    font-weight: 650;
+  }
+
+  .tabs--under-name .tab.active {
+    color: var(--gold, #e8c98a);
+    border-bottom-color: var(--gold, #e8c98a);
+    font-weight: 780;
   }
 
   .toolbar-row--mobile-basis {
