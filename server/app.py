@@ -40,6 +40,7 @@ from screener import (
     parse_screener_args,
     run_screener,
 )
+from valuation import compute_pe_valuation
 
 # 綜合報表：三表精選科目
 COMBINED_SECTIONS = [
@@ -219,6 +220,93 @@ def period_label(period: str) -> str:
         if 1 <= s <= 4:
             return f"{y} Q{s}"
     return p
+
+
+def _price_symbol_candidates(code: str) -> list[str]:
+    return [f"{code}.TW", f"{code}.TWO", code]
+
+
+def fetch_latest_close(code: str) -> tuple[Optional[float], Any]:
+    """讀取最新收盤價；找不到時回 (None, None)。"""
+    candidates = _price_symbol_candidates(code)
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT symbol
+                    FROM tw_stock_prices
+                    WHERE symbol = ANY(%s)
+                    GROUP BY symbol
+                    ORDER BY MAX(date) DESC, symbol
+                    LIMIT 1
+                    """,
+                    (candidates,),
+                )
+                hit = cur.fetchone()
+                if not hit:
+                    return None, None
+                price_symbol = hit["symbol"]
+                cur.execute(
+                    """
+                    SELECT close_price, date
+                    FROM tw_stock_prices
+                    WHERE symbol = %s
+                    ORDER BY date DESC
+                    LIMIT 1
+                    """,
+                    (price_symbol,),
+                )
+                row = cur.fetchone()
+                if not row:
+                    return None, None
+                return to_number(row.get("close_price")), row.get("date")
+    except Exception:
+        return None, None
+
+
+def build_overview_valuation(code: str, periods: list[str], latest: Optional[str]) -> Optional[dict]:
+    """overview 用本益比摘要：收盤價 + 單季 EPS（YTD／近四季／粗估全年）。"""
+    if not latest or not periods:
+        return None
+    close_price, close_date = fetch_latest_close(code)
+    income_t = TABLES["income"]
+    # 近四季 + Q4 換算可能需要同年其他季；抓足夠窗口後再補齊各年全年
+    window = periods[: max(8, min(len(periods), 12))]
+    years = sorted(
+        {
+            parse_period(p)[0]
+            for p in window
+            if parse_period(p)[1]
+        }
+    )
+    if not years:
+        return None
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                year_rows: list[dict] = []
+                for y in years:
+                    cur.execute(
+                        f"""
+                        SELECT * FROM {income_t}
+                        WHERE "股票代號" = %s AND period LIKE %s
+                        ORDER BY period
+                        """,
+                        (code, f"{y}%"),
+                    )
+                    year_rows.extend(serialize_row(r) for r in cur.fetchall())
+    except Exception:
+        return None
+    if not year_rows:
+        return None
+    single_rows = transform_income_rows(year_rows, "single")
+    return compute_pe_valuation(
+        close_price=close_price,
+        close_date=close_date,
+        single_eps_rows=single_rows,
+        latest_period=latest,
+    )
 
 
 def serialize_row(row: dict) -> dict:
@@ -497,12 +585,15 @@ def report_overview(code: str):
             hl["periodLabel"] = period_label(hl.get("period"))
         hl = enrich_highlight_ratios(hl, matched_ratio)
 
+    valuation = build_overview_valuation(code, periods, latest)
+
     return jsonify(
         {
             "symbol": symbol,
             "periods": [{"value": p, "label": period_label(p)} for p in periods],
             "latestPeriod": latest,
             "highlight": hl,
+            "valuation": valuation,
             "incomeBasis": basis,
             "ratios": [
                 {**r, "periodLabel": period_label(r.get("period"))} for r in ratios
