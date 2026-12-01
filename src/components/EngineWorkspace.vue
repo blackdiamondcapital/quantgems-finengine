@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import SymbolSearch from './SymbolSearch.vue'
 import HighlightStrip from './HighlightStrip.vue'
-import PeValuationCard from './PeValuationCard.vue'
 import RatioPeekBar from './RatioPeekBar.vue'
 import StatementTable from './StatementTable.vue'
 import VisualPanel from './VisualPanel.vue'
@@ -261,15 +260,11 @@ onBeforeUnmount(() => {
       <p class="tagline muted tagline--desktop">季報切面 · 多期對照</p>
     </div>
 
-    <PeValuationCard
-      v-if="isMobileUi && overview?.valuation"
-      :valuation="overview.valuation"
-    />
-
     <HighlightStrip
-      v-if="kind !== 'income' && overview?.highlight"
+      v-if="overview?.highlight && (isMobileUi || kind !== 'income')"
       :highlight="overview.highlight"
       :ratios="overview.ratios"
+      :compact="isMobileUi"
     />
 
     <div class="statement-pane" :class="{ 'statement-pane--income': kind === 'income' }">
@@ -348,10 +343,9 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <RatioPeekBar
-          v-if="kind === 'income' && overview?.highlight"
+          v-if="!isMobileUi && kind === 'income' && overview?.highlight"
           :highlight="overview.highlight"
           :ratios="overview.ratios"
-          :compact="isMobileUi"
         />
         <p
           v-if="isMobileUi && kind !== 'income'"
