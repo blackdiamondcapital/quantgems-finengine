@@ -82,7 +82,7 @@ function onEnter() {
 
 <template>
   <div class="search" @keydown.escape="open = false">
-    <label class="label muted" for="symbol-q">搜尋股票</label>
+    <label class="label muted" for="symbol-q">股票代號</label>
     <div class="row">
       <input
         id="symbol-q"
@@ -90,7 +90,7 @@ function onEnter() {
         type="text"
         inputmode="search"
         enterkeyhint="go"
-        placeholder="代號或名稱，例如 2330 / 台積電"
+        placeholder="股票代號"
         autocomplete="off"
         autocorrect="off"
         autocapitalize="off"
