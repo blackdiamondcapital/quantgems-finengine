@@ -36,12 +36,15 @@ let mobileMq = null
 
 const tabDefs = [
   { id: 'income', label: '損益表', short: '損益' },
+  { id: 'status', label: '財務現況', short: '現況', mobileOnly: true },
   { id: 'balance', label: '資產負債', short: '資產' },
   { id: 'cashflow', label: '現金流量', short: '現金' },
   { id: 'pe', label: '個股本益比', short: '本益比', mobileOnly: true },
   { id: 'ratios', label: '財務比率', short: '比率' },
   { id: 'combined', label: '綜合報表', short: '綜合' },
 ]
+
+const isMobilePaneKind = (k) => k === 'pe' || k === 'status'
 
 const tabs = computed(() => {
   const defs = isMobileUi.value
@@ -95,7 +98,7 @@ async function loadAll(nextCode) {
     const ov = await api.overview(c, { basis: incomeBasis.value })
     overview.value = ov
     symbol.value = ov.symbol
-    if (kind.value === 'pe') {
+    if (isMobilePaneKind(kind.value)) {
       statement.value = null
     } else {
       statement.value = await api.statement(c, kind.value, statementLimit.value, {
@@ -115,7 +118,7 @@ async function loadAll(nextCode) {
 
 async function loadStatement() {
   if (!code.value) return
-  if (kind.value === 'pe') {
+  if (isMobilePaneKind(kind.value)) {
     statement.value = null
     loadingStatement.value = false
     return
@@ -181,7 +184,7 @@ function syncMobileUi() {
   const next = window.matchMedia(MOBILE_MQ).matches
   isMobileUi.value = next
   if (!next) {
-    if (kind.value === 'pe') kind.value = 'income'
+    if (isMobilePaneKind(kind.value)) kind.value = 'income'
     return
   }
   if (kind.value === 'combined') kind.value = 'income'
@@ -192,7 +195,7 @@ function syncMobileUi() {
 }
 
 watch(kind, (k) => {
-  if (k === 'income' || k === 'pe') viewMode.value = 'table'
+  if (k === 'income' || isMobilePaneKind(k)) viewMode.value = 'table'
   loadStatement()
 })
 
@@ -276,10 +279,9 @@ onBeforeUnmount(() => {
     </div>
 
     <HighlightStrip
-      v-if="overview?.highlight && (isMobileUi || kind !== 'income')"
+      v-if="!isMobileUi && overview?.highlight && kind !== 'income'"
       :highlight="overview.highlight"
       :ratios="overview.ratios"
-      :compact="isMobileUi"
     />
 
     <div
@@ -287,6 +289,7 @@ onBeforeUnmount(() => {
       :class="{
         'statement-pane--income': kind === 'income',
         'statement-pane--pe': kind === 'pe',
+        'statement-pane--status': kind === 'status',
       }"
     >
         <div class="tabs">
@@ -303,7 +306,17 @@ onBeforeUnmount(() => {
             <span v-if="t.count" class="tab-count mono">{{ t.count }}</span>
           </button>
         </div>
-        <template v-if="kind === 'pe'">
+        <template v-if="kind === 'status'">
+          <HighlightStrip
+            v-if="overview?.highlight"
+            :highlight="overview.highlight"
+            :ratios="overview.ratios"
+            compact
+          />
+          <p v-else-if="loadingOverview" class="pe-empty muted">財務現況載入中…</p>
+          <p v-else class="pe-empty muted">尚無財務現況資料</p>
+        </template>
+        <template v-else-if="kind === 'pe'">
           <PeValuationCard
             v-if="overview?.valuation"
             :valuation="overview.valuation"
@@ -659,7 +672,8 @@ h1 {
   display: inline;
 }
 
-.statement-pane--pe {
+.statement-pane--pe,
+.statement-pane--status {
   margin-top: 0.85rem;
 }
 
