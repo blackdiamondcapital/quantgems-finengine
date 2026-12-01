@@ -108,9 +108,9 @@ const tiles = computed(() => {
 }
 
 .v {
-  margin-top: 0.35rem;
+  margin-top: 0.48rem;
   font-size: clamp(1rem, 1.8vw, 1.25rem);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--paper);
   font-family: var(--sans);
   font-variant-numeric: tabular-nums lining-nums;
@@ -211,9 +211,10 @@ const tiles = computed(() => {
 }
 
 .strip--compact .v {
-  margin-top: 0.16rem;
+  margin-top: 0.32rem;
   font-size: 0.9rem;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.25;
   color: var(--paper, #f7edd4);
 }
 
