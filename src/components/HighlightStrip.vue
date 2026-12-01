@@ -197,18 +197,25 @@ const tiles = computed(() => {
 }
 
 .strip--compact .k {
-  font-size: 0.56rem;
+  font-size: 0.64rem;
+  font-weight: 650;
   letter-spacing: 0.02em;
-  line-height: 1.15;
+  line-height: 1.2;
+  color: rgba(247, 237, 212, 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .strip--compact .v {
-  margin-top: 0.1rem;
-  font-size: 0.78rem;
+  margin-top: 0.12rem;
+  font-size: 0.8rem;
   line-height: 1.15;
+  color: var(--paper, #f7edd4);
+}
+
+.strip--compact .tile--accent .k {
+  color: rgba(232, 201, 138, 0.98);
 }
 
 .strip--compact .s {

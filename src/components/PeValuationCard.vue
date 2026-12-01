@@ -116,8 +116,9 @@ const rows = computed(() => {
 
 .pe-card__row dt {
   margin: 0;
-  font-size: 0.72rem;
-  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(247, 237, 212, 0.9);
   letter-spacing: 0.02em;
 }
 
