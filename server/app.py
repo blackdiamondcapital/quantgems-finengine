@@ -265,40 +265,76 @@ def fetch_latest_close(code: str) -> tuple[Optional[float], Any]:
         return None, None
 
 
-def fetch_monthly_revenue(code: str) -> tuple[Optional[float], Optional[str]]:
-    """讀最新月營收。優先資料庫；沒有表時回 (None, None)。"""
+def _normalize_year_month(ym: Any) -> Optional[str]:
+    if ym is None:
+        return None
+    s = str(ym)
+    if len(s) == 5 and s.isdigit():
+        # 民國年月 → 西元 YYYY-MM
+        ad = int(s[:3]) + 1911
+        return f"{ad}-{s[3:]}"
+    return s
+
+
+def _normalize_pct_ratio(raw: Any) -> Optional[float]:
+    """把 59.7 或 0.597 統一成比率（0.597）。"""
+    n = to_number(raw)
+    if n is None:
+        return None
+    if abs(n) > 1.5:
+        return n / 100.0
+    return n
+
+
+def fetch_monthly_revenue(code: str) -> dict:
+    """讀最新月營收與月營收成長率（YoY）。沒有表時回空欄位。"""
+    empty = {
+        "revenue": None,
+        "yearMonth": None,
+        "yoy": None,
+    }
     candidates = [
         (
-            "tw_monthly_revenue",
             """
-            SELECT revenue, year_month
+            SELECT revenue, year_month, yoy
             FROM tw_monthly_revenue
             WHERE code = %s OR code = ANY(%s)
             ORDER BY year_month DESC
             LIMIT 1
             """,
             (code, _price_symbol_candidates(code)),
-            "revenue",
-            "year_month",
         ),
         (
-            "tw_stock_monthly_revenue",
             """
-            SELECT "當月營收" AS revenue, "資料年月" AS year_month
+            SELECT
+              "當月營收" AS revenue,
+              "資料年月" AS year_month,
+              "營業收入-去年同月增減(%)" AS yoy
             FROM tw_stock_monthly_revenue
             WHERE "公司代號" = %s
             ORDER BY "資料年月" DESC
             LIMIT 1
             """,
             (code,),
-            "revenue",
-            "year_month",
+        ),
+        (
+            """
+            SELECT
+              "當月營收" AS revenue,
+              "資料年月" AS year_month,
+              "去年同月增減(%)" AS yoy
+            FROM tw_stock_monthly_revenue
+            WHERE "公司代號" = %s
+            ORDER BY "資料年月" DESC
+            LIMIT 1
+            """,
+            (code,),
         ),
     ]
     try:
         with get_conn() as conn:
             with conn.cursor() as cur:
-                for _table, sql, binds, rev_key, ym_key in candidates:
+                for sql, binds in candidates:
                     try:
                         cur.execute(sql, binds)
                         row = cur.fetchone()
@@ -307,31 +343,18 @@ def fetch_monthly_revenue(code: str) -> tuple[Optional[float], Optional[str]]:
                         continue
                     if not row:
                         continue
-                    rev = to_number(row.get(rev_key))
-                    ym = row.get(ym_key)
+                    rev = to_number(row.get("revenue"))
                     # MOPS 月營收常以「千元」入庫；數值偏小時放大
                     if rev is not None and rev < 1e9:
                         rev = rev * 1000.0
-                    ym_out = None
-                    if ym is not None:
-                        s = str(ym)
-                        if len(s) == 5 and s.isdigit():
-                            # 民國年月 → 西元 YYYY-MM
-                            ad = int(s[:3]) + 1911
-                            ym_out = f"{ad}-{s[3:]}"
-                        else:
-                            ym_out = s
-                    return rev, ym_out
+                    return {
+                        "revenue": rev,
+                        "yearMonth": _normalize_year_month(row.get("year_month")),
+                        "yoy": _normalize_pct_ratio(row.get("yoy")),
+                    }
     except Exception:
-        return None, None
-    return None, None
-
-
-def approx_monthly_from_quarter(revenue: Any) -> Optional[float]:
-    rev = to_number(revenue)
-    if rev is None:
-        return None
-    return rev / 3.0
+        return empty
+    return empty
 
 
 def build_overview_valuation(code: str, periods: list[str], latest: Optional[str]) -> Optional[dict]:
@@ -670,12 +693,7 @@ def report_overview(code: str):
         hl = enrich_highlight_ratios(hl, matched_ratio)
 
     valuation = build_overview_valuation(code, periods, latest)
-    monthly_revenue, monthly_ym = fetch_monthly_revenue(code)
-    monthly_approx = False
-    if monthly_revenue is None and hl:
-        monthly_revenue = approx_monthly_from_quarter(hl.get("revenue"))
-        monthly_approx = monthly_revenue is not None
-        monthly_ym = None
+    monthly = fetch_monthly_revenue(code)
 
     if hl:
         if valuation:
@@ -683,9 +701,9 @@ def report_overview(code: str):
             hl["est_annual_eps"] = valuation.get("estAnnualEps")
             hl["ttm_pe"] = valuation.get("ttmPe")
             hl["close_price"] = valuation.get("closePrice")
-        hl["monthly_revenue"] = monthly_revenue
-        hl["monthlyRevenueApprox"] = monthly_approx
-        hl["monthlyRevenuePeriod"] = monthly_ym
+        hl["monthly_revenue"] = monthly.get("revenue")
+        hl["monthly_revenue_yoy"] = monthly.get("yoy")
+        hl["monthlyRevenuePeriod"] = monthly.get("yearMonth")
 
     return jsonify(
         {

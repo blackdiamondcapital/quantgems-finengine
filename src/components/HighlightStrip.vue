@@ -5,7 +5,7 @@ import { formatMoney, formatRatio } from '../utils/format'
 const props = defineProps({
   highlight: { type: Object, default: null },
   ratios: { type: Array, default: () => [] },
-  /** 手機：緊湊格線，含現金流／月營收等加值欄位（本益比另置底部表單） */
+  /** 手機：進引擎緊湊摘要（指定 9 欄） */
   compact: { type: Boolean, default: false },
 })
 
@@ -14,6 +14,11 @@ const latestRatio = computed(() => props.ratios?.[0] || null)
 function fmtYoy(v) {
   if (v == null || Number.isNaN(Number(v))) return '—'
   return formatRatio('revenue_yoy', v)
+}
+
+function fmtPe(v) {
+  if (v == null || Number.isNaN(Number(v))) return '—'
+  return `${Number(v).toFixed(2)} 倍`
 }
 
 const tiles = computed(() => {
@@ -25,10 +30,8 @@ const tiles = computed(() => {
   const interestCoverage = h.interest_coverage ?? r.interest_coverage
   const revenueYoy = h.revenue_yoy ?? r.revenue_yoy
   const cfo = h.cfo
-  const monthly = h.monthly_revenue
-  const monthlySub = h.monthlyRevenueApprox
-    ? '季÷3'
-    : (h.monthlyRevenuePeriod || period)
+  const monthlyYoy = h.monthly_revenue_yoy
+  const monthlySub = h.monthlyRevenuePeriod || 'YoY'
 
   if (props.compact) {
     return [
@@ -36,9 +39,10 @@ const tiles = computed(() => {
       { k: '營業利益', v: formatMoney(h.op_profit), sub: period },
       { k: '本期淨利', v: formatMoney(h.net_profit), sub: period },
       { k: 'EPS', v: formatMoney(h.eps, { isEps: true }), sub: '基本' },
-      { k: '營業現金流', v: formatMoney(cfo), sub: period },
-      { k: '月營收', v: formatMoney(monthly), sub: monthlySub },
-      { k: '年營收成長', v: fmtYoy(revenueYoy), sub: period },
+      { k: '當季營業現金流', v: formatMoney(cfo), sub: period },
+      { k: '粗估本益比', v: fmtPe(h.est_pe), sub: '研究用', accent: true },
+      { k: '月營收成長率', v: fmtYoy(monthlyYoy), sub: monthlySub },
+      { k: '年營收成長率', v: fmtYoy(revenueYoy), sub: period },
       { k: '利息倍數', v: formatRatio('interest_coverage', interestCoverage), sub: period },
     ]
   }
@@ -186,6 +190,12 @@ const tiles = computed(() => {
 }
 
 .strip--compact .tile:nth-child(n + 7) {
+  border-bottom: none;
+}
+
+.strip--compact .tile:nth-child(7),
+.strip--compact .tile:nth-child(8),
+.strip--compact .tile:nth-child(9) {
   border-bottom: none;
 }
 
