@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
     </div>
 
     <header class="topbar topbar--kicker anim-rise" :class="{ 'topbar--mobile': isMobileUi }">
-      <p class="mobile-head__kicker">台股財報查詢</p>
+      <p class="mobile-head__kicker">QuantGems® 財報引擎</p>
       <nav
         class="topnav"
         :class="{ 'topnav--mobile': isMobileUi }"
@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
         <p v-if="!isMobileUi" class="brand">QuantGems®</p>
         <h1 class="headline anim-rise anim-rise-delay-1">財報引擎</h1>
         <p class="lead anim-rise anim-rise-delay-2">
-          不只是看數字，而是看見企業如何運轉。把季報切成可讀的切面——損益、資產負債、現金流，一次對齊。
+          把上市櫃季報整理成可讀切面：損益、資產負債與現金流，並對照 ROE、毛利率與負債比。
         </p>
         <div class="hero-points anim-rise anim-rise-delay-2">
           <span>多期趨勢</span>
@@ -253,8 +253,8 @@ onBeforeUnmount(() => {
 
   <section class="final-cta reveal-section">
     <p>QuantGems® 財報引擎</p>
-    <h2 class="display">數字很多，真正重要的是脈絡。</h2>
-    <button class="cta" type="button" :disabled="!ready" @click="$emit('enter')">進入財報引擎</button>
+    <h2 class="display">三大報表一次對齊，基本面判讀有依據。</h2>
+    <button class="cta" type="button" :disabled="!ready" @click="$emit('enter')">開啟工作台</button>
   </section>
 
   <SiteFooter />
@@ -354,7 +354,8 @@ onBeforeUnmount(() => {
   font-family: var(--sans);
   font-size: 0.92rem;
   font-weight: 650;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
   color: var(--gold);
   background: linear-gradient(
     90deg,

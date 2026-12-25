@@ -3,27 +3,27 @@ export const SITE_URL = 'https://fs.quantgems.com'
 export const PAGE_SEO = {
   landing: {
     path: '/',
-    title: '台股財報查詢與三大報表分析｜QuantGems® 財報引擎',
+    title: 'QuantGems® 財報引擎｜台股三大報表與基本面選股',
     description:
-      'QuantGems® 財報引擎查詢上市櫃損益表、資產負債表、現金流量與 ROE、毛利率、負債比，比較單季與累計趨勢。僅供研究參考。',
-    h1: 'QuantGems® 財報引擎：台股三大財報與基本面選股',
+      '查詢上市櫃損益表、資產負債表與現金流量，對照 ROE、毛利率與負債比，切換單季與累計趨勢。QuantGems® 財報引擎，僅供研究參考。',
+    h1: 'QuantGems® 財報引擎',
     intro:
       '把公開資訊觀測站的季報整理成可讀切面：損益、資產負債、現金流與關鍵財務比率。免寫程式即可比較多期趨勢，並用 ROE、毛利率、負債比等條件做基本面選股。',
   },
   engine: {
     path: '/financial-statements',
-    title: '台股三大財報查詢｜損益、資產負債、現金流 - QuantGems®',
+    title: 'QuantGems® 財報引擎｜台股損益、資產負債與現金流',
     description:
-      '查詢台股上市櫃公司損益表、資產負債表、現金流量表與財務比率，以表格與趨勢圖比較單季、累計與多期變化。QuantGems® 財報引擎，僅供研究參考。',
-    h1: '台股三大財報查詢',
+      '輸入代號即可查看上市櫃損益表、資產負債表、現金流量與財務比率，比較單季、累計與多期趨勢。僅供研究參考。',
+    h1: '台股三大財報',
     intro:
       '輸入股票代號即可查看損益、資產負債、現金流量與財務比率。支援單季／累計切換，以及多期趨勢圖。',
   },
   screener: {
     path: '/financial-screener',
-    title: '台股基本面選股｜ROE、毛利率、負債比篩選 - QuantGems®',
+    title: 'QuantGems® 基本面選股｜ROE、毛利率、負債比',
     description:
-      '依市場、產業、ROE、ROA、毛利率、負債比、流動比、本益比與殖利率篩選台股，快速建立基本面研究清單。QuantGems® 財報引擎。',
+      '依市場、產業與 ROE、毛利率、負債比、本益比、殖利率篩選台股，點進個股即可對照三大報表。QuantGems® 財報引擎。',
     h1: '台股基本面選股',
     intro:
       '用獲利能力、財務體質與估值條件篩出台股名單，點進個股即可對照三大財報。',

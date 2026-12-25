@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="engine">
     <header class="bar bar--kicker" :class="{ 'bar--mobile': isMobileUi }">
-      <p class="mobile-head__kicker">台股財報查詢</p>
+      <p class="mobile-head__kicker">QuantGems® 財報引擎</p>
       <div class="bar-row">
         <div v-if="!isMobileUi" class="bar-nav">
           <a class="home-link" :href="MAIN_SITE_URL" target="_blank" rel="noopener noreferrer">
@@ -798,7 +798,8 @@ h1 {
   font-family: var(--sans);
   font-size: 0.92rem;
   font-weight: 650;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
   color: var(--gold);
   background: linear-gradient(
     90deg,
