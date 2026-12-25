@@ -1283,6 +1283,36 @@ def screener():
         return jsonify({"error": str(e)}), 500
 
 
+@app.get("/api/symbols/public-seo")
+def public_seo_symbols():
+    """公開個股清單，供 sitemap 與 SEO 落地頁使用。"""
+    try:
+        limit = min(max(int(request.args.get("limit") or 4000), 1), 8000)
+    except (TypeError, ValueError):
+        limit = 4000
+    table = TABLES["symbols"]
+    sql = f"""
+        SELECT
+          REPLACE(REPLACE(symbol, '.TW', ''), '.TWO', '') AS code,
+          COALESCE(NULLIF(short_name, ''), NULLIF(name, ''), symbol) AS name
+        FROM {table}
+        WHERE COALESCE(symbol, '') <> ''
+        ORDER BY symbol
+        LIMIT %s
+    """
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql, (limit,))
+            rows = [serialize_row(r) for r in cur.fetchall()]
+    items = []
+    for row in rows:
+        code = normalize_code(row.get("code") or "")
+        if not code:
+            continue
+        items.append({"code": code, "name": row.get("name") or code})
+    return jsonify({"items": items, "count": len(items)})
+
+
 @app.get("/api/stats")
 def stats():
     with get_conn() as conn:
