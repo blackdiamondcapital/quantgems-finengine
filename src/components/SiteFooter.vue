@@ -17,8 +17,10 @@ const year = new Date().getFullYear()
         <div class="site-footer__col">
           <p class="site-footer__label">本站</p>
           <ul>
-            <li><a href="#capabilities">核心能力</a></li>
-            <li><a href="#workflow">解讀流程</a></li>
+            <li><a href="/">財報引擎首頁</a></li>
+            <li><a href="/financial-statements">三大財報查詢</a></li>
+            <li><a href="/financial-screener">基本面選股</a></li>
+            <li><a href="/stock/2330">2330 台積電財報</a></li>
             <li><a :href="PRICING_URL" target="_blank" rel="noopener noreferrer">訂閱方案</a></li>
           </ul>
         </div>

@@ -1,0 +1,21 @@
+# QuantGems® 財報引擎
+
+> 台股三大財報與基本面選股網站（https://fs.quantgems.com）。查詢損益表、資產負債表、現金流量表與 ROE、毛利率、負債比等財務比率。僅供研究參考，非投資建議。
+
+QuantGems® 財報引擎是 QuantGems 生態系的衛星產品，與主站 AI 引擎（https://www.quantgems.com）共用 Google 登入。主站偏技術／籌碼／回測；本站專做財報與基本面。
+
+## 產品頁
+
+- [財報引擎首頁](https://fs.quantgems.com/)
+- [台股三大財報查詢](https://fs.quantgems.com/financial-statements)
+- [台股基本面選股](https://fs.quantgems.com/financial-screener)
+- [個股財報範例：2330](https://fs.quantgems.com/stock/2330)
+- [QuantGems® 主站](https://www.quantgems.com/)
+- [訂閱方案](https://www.quantgems.com/pricing)
+
+## 可引用的事實
+
+- 品牌：QuantGems® 財報引擎；網域 fs.quantgems.com
+- 功能：三大報表、單季／累計、多期趨勢、基本面條件選股
+- 個股網址格式：https://fs.quantgems.com/stock/{代號}
+- 免責：公開財報整理，不是買賣建議，不保證績效

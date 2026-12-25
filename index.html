@@ -7,11 +7,11 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="台股財報查詢" />
-    <title>台股財報查詢</title>
+    <meta name="apple-mobile-web-app-title" content="QuantGems® 財報引擎" />
+    <title>台股財報查詢與三大報表分析｜QuantGems® 財報引擎</title>
     <meta
       name="description"
-      content="一站掌握台股損益表、資產負債表、現金流量與關鍵財務比率；快速比較單季／累計趨勢，用 ROE、毛利率、負債比與估值條件找出值得研究的好公司。"
+      content="QuantGems® 財報引擎查詢上市櫃損益表、資產負債表、現金流量與 ROE、毛利率、負債比，比較單季與累計趨勢。僅供研究參考。"
     />
     <meta
       name="keywords"
@@ -21,18 +21,19 @@
     <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <meta name="author" content="QuantGems · Black Diamond Financial Technology" />
     <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <link rel="alternate" hreflang="zh-Hant" href="%VITE_SITE_URL%/" />
     <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_TW" />
-    <meta property="og:site_name" content="台股財報查詢" />
-    <meta name="application-name" content="台股財報查詢" />
+    <meta property="og:site_name" content="QuantGems® 財報引擎" />
+    <meta name="application-name" content="QuantGems® 財報引擎" />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
-    <meta property="og:title" content="台股財報查詢" />
+    <meta property="og:title" content="台股財報查詢與三大報表分析｜QuantGems® 財報引擎" />
     <meta
       property="og:description"
-      content="快速看懂台股三大財報與關鍵比率，追蹤獲利趨勢、檢視財務體質，立即篩出值得深入研究的公司。"
+      content="QuantGems® 財報引擎查詢三大報表與關鍵財務比率，比較單季／累計趨勢，找出值得研究的台股。僅供研究參考。"
     />
     <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta property="og:image:secure_url" content="%VITE_SITE_URL%/og-image.png" />
@@ -42,10 +43,10 @@
     <meta property="og:image:alt" content="QuantGems 財報引擎" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="台股財報查詢" />
+    <meta name="twitter:title" content="台股財報查詢與三大報表分析｜QuantGems® 財報引擎" />
     <meta
       name="twitter:description"
-      content="快速看懂財報、比較獲利趨勢，用關鍵財務條件找出值得研究的台股。"
+      content="查詢台股三大財報與 ROE、毛利率、負債比，比較單季與累計趨勢。QuantGems® 財報引擎。"
     />
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta name="twitter:image:alt" content="QuantGems 財報引擎—台股財報分析與基本面選股" />
@@ -71,7 +72,7 @@
           {
             "@type": "Organization",
             "@id": "https://www.quantgems.com/#organization",
-            "name": "QuantGems",
+            "name": "QuantGems®",
             "url": "https://www.quantgems.com/",
             "logo": {
               "@type": "ImageObject",
@@ -88,8 +89,8 @@
             "@type": "WebSite",
             "@id": "%VITE_SITE_URL%/#website",
             "url": "%VITE_SITE_URL%/",
-            "name": "台股財報查詢",
-            "alternateName": "QuantGems FinEngine",
+            "name": "QuantGems® 財報引擎",
+            "alternateName": ["台股財報查詢", "QuantGems FinEngine"],
             "inLanguage": "zh-Hant",
             "publisher": {
               "@id": "https://www.quantgems.com/#organization"
@@ -98,13 +99,13 @@
           {
             "@type": "WebApplication",
             "@id": "%VITE_SITE_URL%/#webapp",
-            "name": "台股財報查詢",
+            "name": "QuantGems® 財報引擎",
             "url": "%VITE_SITE_URL%/",
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Web",
             "browserRequirements": "Requires JavaScript",
             "inLanguage": "zh-Hant",
-            "description": "一站掌握台股三大財報、關鍵財務比率與基本面選股，快速比較獲利趨勢並找出值得研究的公司。",
+            "description": "QuantGems® 財報引擎提供台股三大財報、關鍵財務比率與基本面選股，比較單季與累計趨勢。僅供研究參考。",
             "image": "%VITE_SITE_URL%/og-image.png",
             "featureList": [
               "台股損益表、資產負債表與現金流量表查詢",
@@ -127,12 +128,13 @@
     <div id="app"></div>
     <noscript>
       <main>
-        <h1>QuantGems® 財報引擎</h1>
+        <h1>QuantGems® 財報引擎：台股三大財報與基本面選股</h1>
         <p>快速查詢台股損益表、資產負債表、現金流量表與關鍵財務比率，比較單季、累計及多期趨勢。</p>
         <p>使用 ROE、ROA、毛利率、營業利益率、負債比、本益比與殖利率等條件，建立基本面研究清單。</p>
         <nav aria-label="財報引擎功能">
-          <a href="/financial-statements">台股財報查詢</a>
+          <a href="/financial-statements">台股三大財報查詢</a>
           <a href="/financial-screener">台股基本面選股</a>
+          <a href="/stock/2330">2330 台積電財報</a>
           <a href="https://www.quantgems.com/">QuantGems® 主站</a>
         </nav>
         <p>本服務需要啟用 JavaScript 才能使用完整互動功能。</p>

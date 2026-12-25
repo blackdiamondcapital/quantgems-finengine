@@ -14,7 +14,7 @@ import { compactPeriodLabel } from '../utils/periodLabel'
 const props = defineProps({
   seedCode: { type: String, default: '2330' },
 })
-defineEmits(['back', 'goto-screener'])
+const emit = defineEmits(['back', 'goto-screener', 'symbol-ready'])
 
 const code = ref(props.seedCode || '2330')
 const symbol = ref(null)
@@ -103,6 +103,10 @@ async function loadAll(nextCode) {
     const ov = await api.overview(c, { basis: incomeBasis.value })
     overview.value = ov
     symbol.value = ov.symbol
+    emit('symbol-ready', {
+      code: ov.symbol?.code || c,
+      name: ov.symbol?.label || ov.symbol?.short_name || ov.symbol?.name || '',
+    })
     if (isMobilePaneKind(kind.value)) {
       statement.value = null
     } else {

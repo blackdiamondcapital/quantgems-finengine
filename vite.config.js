@@ -38,12 +38,13 @@ export default defineConfig(({ mode }) => {
           'og-image.png',
           'robots.txt',
           'sitemap.xml',
+          'llms.txt',
         ],
         manifest: {
-          name: '台股財報查詢',
-          short_name: '財報查詢',
+          name: 'QuantGems® 財報引擎',
+          short_name: '財報引擎',
           description:
-            '快速看懂台股三大財報與關鍵財務比率，用基本面條件找出值得研究的好公司。',
+            '查詢台股三大財報與關鍵財務比率，用基本面條件找出值得研究的公司。QuantGems®',
           theme_color: '#07080c',
           background_color: '#07080c',
           display: 'standalone',

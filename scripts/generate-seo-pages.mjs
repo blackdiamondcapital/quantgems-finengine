@@ -1,24 +1,19 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import {
+  PAGE_FAQS,
+  PAGE_SEO,
+  SITE_URL,
+  buildCrawlerMainHtml,
+} from '../src/lib/seo.js'
 
 const distDir = resolve(process.cwd(), 'dist')
 const indexPath = resolve(distDir, 'index.html')
 
 const pages = [
-  {
-    file: 'financial-statements.html',
-    path: '/financial-statements',
-    type: 'WebPage',
-    title: '台股財報查詢',
-    description: '查詢上市櫃公司損益表、資產負債表、現金流量表與財務比率，以表格及趨勢圖比較單季、累計與多期財報變化。',
-  },
-  {
-    file: 'financial-screener.html',
-    path: '/financial-screener',
-    type: 'CollectionPage',
-    title: '台股基本面選股',
-    description: '依市場、產業、ROE、ROA、毛利率、負債比、流動比、本益比與殖利率等條件篩選台股，快速建立基本面研究清單。',
-  },
+  { file: 'index.html', view: 'landing', type: 'WebPage' },
+  { file: 'financial-statements.html', view: 'engine', type: 'WebPage' },
+  { file: 'financial-screener.html', view: 'screener', type: 'CollectionPage' },
 ]
 
 function replaceMeta(html, selector, value) {
@@ -33,47 +28,121 @@ function replaceLink(html, relation, hreflang, value) {
   return html.replace(pattern, `$1${value}$2`)
 }
 
+function injectAppHtml(html, inner) {
+  if (!html.includes('id="app"')) return html
+  return html.replace(/<div id="app"><\/div>/i, `<div id="app">${inner}</div>`)
+}
+
+function jsonLd(page, origin, seo) {
+  const url = `${origin}${seo.path}`
+  const faqs = PAGE_FAQS[page.view] || []
+  const graph = [
+    {
+      '@type': page.type,
+      '@id': `${url}#webpage`,
+      url,
+      name: seo.title,
+      headline: seo.h1,
+      description: seo.description,
+      inLanguage: 'zh-Hant',
+      isPartOf: { '@id': `${origin}/#website` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'QuantGems® 財報引擎', item: `${origin}/` },
+        ...(page.view === 'landing'
+          ? []
+          : [{ '@type': 'ListItem', position: 2, name: seo.h1, item: url }]),
+      ],
+    },
+  ]
+  if (faqs.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map(([q, a]) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    })
+  }
+  return { '@context': 'https://schema.org', '@graph': graph }
+}
+
+function applyPage(baseHtml, origin, page) {
+  const seo = PAGE_SEO[page.view]
+  const url = `${origin}${seo.path}`
+  let html = baseHtml.replace(/<title>[^<]*<\/title>/i, `<title>${seo.title}</title>`)
+  html = replaceMeta(html, 'name="description"', seo.description)
+  html = replaceMeta(html, 'property="og:title"', seo.title)
+  html = replaceMeta(html, 'property="og:description"', seo.description)
+  html = replaceMeta(html, 'property="og:url"', url)
+  html = replaceMeta(html, 'property="og:site_name"', 'QuantGems® 財報引擎')
+  html = replaceMeta(html, 'name="application-name"', 'QuantGems® 財報引擎')
+  html = replaceMeta(html, 'name="twitter:title"', seo.title)
+  html = replaceMeta(html, 'name="twitter:description"', seo.description)
+  html = replaceLink(html, 'canonical', '', url)
+  html = replaceLink(html, 'alternate', 'zh-Hant', url)
+  html = replaceLink(html, 'alternate', 'x-default', url)
+  html = injectAppHtml(html, buildCrawlerMainHtml(page.view))
+  html = html.replace(
+    '</head>',
+    `    <script type="application/ld+json">${JSON.stringify(jsonLd(page, origin, seo))}</script>\n  </head>`,
+  )
+  return html
+}
+
 const baseHtml = await readFile(indexPath, 'utf8')
 const originMatch = baseHtml.match(/<link rel="canonical" href="([^"]+)"/i)
-const origin = originMatch ? new URL(originMatch[1]).origin : 'https://fs.quantgems.com'
+const origin = originMatch ? new URL(originMatch[1]).origin : SITE_URL
 
 await mkdir(distDir, { recursive: true })
 
 for (const page of pages) {
-  const url = `${origin}${page.path}`
-  let html = baseHtml.replace(/<title>[^<]*<\/title>/i, `<title>${page.title}</title>`)
-  html = replaceMeta(html, 'name="description"', page.description)
-  html = replaceMeta(html, 'property="og:title"', page.title)
-  html = replaceMeta(html, 'property="og:description"', page.description)
-  html = replaceMeta(html, 'property="og:url"', url)
-  html = replaceMeta(html, 'name="twitter:title"', page.title)
-  html = replaceMeta(html, 'name="twitter:description"', page.description)
-  html = replaceLink(html, 'canonical', '', url)
-  html = replaceLink(html, 'alternate', 'zh-Hant', url)
-  html = replaceLink(html, 'alternate', 'x-default', url)
-
-  const pageSchema = {
-    '@context': 'https://schema.org',
-    '@type': page.type,
-    '@id': `${url}#webpage`,
-    url,
-    name: page.title,
-    description: page.description,
-    inLanguage: 'zh-Hant',
-    isPartOf: { '@id': `${origin}/#website` },
-    about: { '@id': `${origin}/#webapp` },
-  }
-  html = html.replace(
-    '</head>',
-    `    <script type="application/ld+json">${JSON.stringify(pageSchema)}</script>\n  </head>`,
-  )
-
+  const html = applyPage(baseHtml, origin, page)
   await writeFile(resolve(distDir, page.file), html)
 }
 
-const sitemapPath = resolve(distDir, 'sitemap.xml')
-const sitemap = await readFile(sitemapPath, 'utf8')
-const buildDate = new Date().toISOString().slice(0, 10)
-await writeFile(sitemapPath, sitemap.replace(/<lastmod>[^<]+<\/lastmod>/g, `<lastmod>${buildDate}</lastmod>`))
+let stockItems = []
+try {
+  const resp = await fetch(`${origin}/api/symbols/public-seo?limit=4000`, {
+    headers: { Accept: 'application/json' },
+  })
+  if (resp.ok) {
+    const json = await resp.json()
+    stockItems = Array.isArray(json?.items) ? json.items : []
+  }
+} catch {
+  stockItems = []
+}
 
-console.log(`Generated ${pages.length} SEO entry pages and refreshed sitemap dates.`)
+const today = new Date().toISOString().slice(0, 10)
+function urlEntry(path, priority, changefreq = 'weekly') {
+  return [
+    '  <url>',
+    `    <loc>${origin}${path}</loc>`,
+    `    <lastmod>${today}</lastmod>`,
+    `    <changefreq>${changefreq}</changefreq>`,
+    `    <priority>${priority}</priority>`,
+    '  </url>',
+  ].join('\n')
+}
+
+const entries = [
+  urlEntry('/', '1.0', 'daily'),
+  urlEntry('/financial-statements', '0.9', 'daily'),
+  urlEntry('/financial-screener', '0.9', 'daily'),
+  ...stockItems
+    .map((item) => String(item?.code || '').trim())
+    .filter(Boolean)
+    .map((code) => urlEntry(`/stock/${encodeURIComponent(code)}`, '0.7', 'weekly')),
+]
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n`
+  + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+  + `${entries.join('\n')}\n`
+  + `</urlset>\n`
+await writeFile(resolve(distDir, 'sitemap.xml'), sitemap)
+
+console.log(`Generated ${pages.length} SEO hubs, ${stockItems.length} stock sitemap URLs.`)

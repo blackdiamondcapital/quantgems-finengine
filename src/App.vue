@@ -2,7 +2,12 @@
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from './api'
 import { useAuth } from './lib/auth'
-import { pagePath, resolveViewFromLocation, updatePageSeo } from './lib/seo'
+import {
+  pagePath,
+  resolveViewFromLocation,
+  stockCodeFromLocation,
+  updatePageSeo,
+} from './lib/seo'
 import { MOBILE_MQ, useMobileUi } from './composables/useMobileUi'
 import LandingHero from './components/LandingHero.vue'
 import PwaInstallPrompt from './components/PwaInstallPrompt.vue'
@@ -33,20 +38,18 @@ const { isMobileUi, syncMobileUi } = useMobileUi()
 const view = ref(initialView)
 const stats = ref(null)
 const ready = ref(false)
-const seedCode = ref((() => {
-  try {
-    const raw = new URLSearchParams(window.location.search).get('symbol') || ''
-    return raw.trim().toUpperCase().replace(/\.(TW|TWO)$/i, '') || '2330'
-  } catch {
-    return '2330'
-  }
-})())
+const seedCode = ref((() => stockCodeFromLocation() || '2330')())
 const authStatus = ref('')
 
-watch(view, updatePageSeo, { immediate: true })
+watch(view, () => {
+  if (view.value === 'engine') updatePageSeo('engine', { code: seedCode.value })
+  else updatePageSeo(view.value)
+}, { immediate: true })
 
 function handlePopState() {
   view.value = resolveViewFromLocation()
+  const fromPath = stockCodeFromLocation()
+  if (fromPath) seedCode.value = fromPath
   redirectScreenerOffMobile()
 }
 
@@ -85,18 +88,21 @@ onBeforeUnmount(() => {
   window.removeEventListener('popstate', handlePopState)
 })
 
-function navigate(nextView, { replace = false } = {}) {
+function navigate(nextView, { replace = false, code } = {}) {
   if (typeof window !== 'undefined') {
     const method = replace ? 'replaceState' : 'pushState'
-    window.history[method](null, '', pagePath(nextView))
+    const nextCode = nextView === 'engine' ? (code || seedCode.value) : ''
+    window.history[method](null, '', pagePath(nextView, nextCode))
   }
   view.value = nextView
+  if (nextView === 'engine') updatePageSeo('engine', { code: code || seedCode.value })
+  else updatePageSeo(nextView)
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function enter() {
   seedCode.value = '2330'
-  navigate('engine')
+  navigate('engine', { code: '2330' })
 }
 
 function openScreener() {
@@ -109,7 +115,19 @@ function openScreener() {
 
 function openStock(code) {
   seedCode.value = code || '2330'
-  navigate('engine')
+  navigate('engine', { code: seedCode.value })
+}
+
+function onEngineSymbol({ code, name } = {}) {
+  const next = String(code || '').trim()
+  if (!next) return
+  seedCode.value = next
+  if (typeof window !== 'undefined') {
+    const nextPath = pagePath('engine', next)
+    const cur = window.location.pathname.replace(/\/+$/, '') || '/'
+    if (cur !== nextPath) window.history.replaceState(null, '', nextPath)
+  }
+  updatePageSeo('engine', { code: next, name })
 }
 
 function openEngine() {
@@ -143,6 +161,7 @@ function openLanding() {
     :seed-code="seedCode"
     @back="openLanding"
     @goto-screener="openScreener"
+    @symbol-ready="onEngineSymbol"
   />
 </template>
 
