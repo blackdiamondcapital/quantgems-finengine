@@ -1,8 +1,8 @@
-import { next } from '@vercel/edge'
 import { SITE_URL, buildCrawlerMainHtml, cleanStockCode, stockSeo } from './src/lib/seo.js'
 
 export const config = {
   matcher: ['/stock/:path*'],
+  runtime: 'nodejs',
 }
 
 function esc(s) {
@@ -58,7 +58,7 @@ export default async function middleware(request) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const code = cleanStockCode(decodeURIComponent(path.slice('/stock/'.length).split('/')[0] || ''))
-  if (!code) return next()
+  if (!code) return
 
   const json = await fetchJson(`${url.origin}/api/reports/${encodeURIComponent(code)}/overview`)
   const name = String(json?.symbol?.label || json?.symbol?.short_name || json?.symbol?.name || '').trim()
@@ -66,7 +66,7 @@ export default async function middleware(request) {
   const canonicalUrl = `${SITE_URL}${seo.path}`
 
   const shell = await fetch(new URL('/index.html', request.url)).catch(() => null)
-  if (!shell?.ok) return next()
+  if (!shell?.ok) return
   const html = injectMeta(await shell.text(), seo, canonicalUrl)
   return new Response(html, {
     status: 200,

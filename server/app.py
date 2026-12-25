@@ -15,7 +15,7 @@ from typing import Any, Optional
 from urllib.parse import quote
 
 import psycopg2
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 from psycopg2.extras import RealDictCursor
 
@@ -45,6 +45,7 @@ from screener import (
     parse_screener_args,
     run_screener,
 )
+from sitemap import DEFAULT_ORIGIN, build_sitemap_xml
 from valuation import compute_pe_valuation
 
 # 綜合報表：三表精選科目
@@ -1344,17 +1345,11 @@ def screener():
         return jsonify({"error": str(e)}), 500
 
 
-@app.get("/api/symbols/public-seo")
-def public_seo_symbols():
-    """公開個股清單，供 sitemap 與 SEO 落地頁使用。"""
-    try:
-        limit = min(max(int(request.args.get("limit") or 4000), 1), 8000)
-    except (TypeError, ValueError):
-        limit = 4000
+def list_public_seo_items(limit: int = 4000) -> list[dict]:
     table = TABLES["symbols"]
     sql = f"""
         SELECT
-          REPLACE(REPLACE(symbol, '.TW', ''), '.TWO', '') AS code,
+          symbol,
           COALESCE(NULLIF(short_name, ''), NULLIF(name, ''), symbol) AS name
         FROM {table}
         WHERE COALESCE(symbol, '') <> ''
@@ -1366,12 +1361,43 @@ def public_seo_symbols():
             cur.execute(sql, (limit,))
             rows = [serialize_row(r) for r in cur.fetchall()]
     items = []
+    seen: set[str] = set()
     for row in rows:
-        code = normalize_code(row.get("code") or "")
-        if not code:
+        code = normalize_code(row.get("symbol") or "")
+        if not code or code in seen:
             continue
+        seen.add(code)
         items.append({"code": code, "name": row.get("name") or code})
+    return items
+
+
+@app.get("/api/symbols/public-seo")
+def public_seo_symbols():
+    """公開個股清單，供 sitemap 與 SEO 落地頁使用。"""
+    try:
+        limit = min(max(int(request.args.get("limit") or 4000), 1), 8000)
+    except (TypeError, ValueError):
+        limit = 4000
+    items = list_public_seo_items(limit)
     return jsonify({"items": items, "count": len(items)})
+
+
+@app.get("/sitemap.xml")
+@app.get("/api/sitemap.xml")
+def sitemap_xml():
+    """即時 sitemap：建置當下不必打 live API，第一次 deploy 就有個股 URL。"""
+    origin = (os.getenv("SITE_URL") or os.getenv("VITE_SITE_URL") or DEFAULT_ORIGIN).rstrip("/")
+    try:
+        items = list_public_seo_items(4000)
+        codes = [item["code"] for item in items]
+    except Exception:
+        codes = ["2330"]
+    xml = build_sitemap_xml(origin, codes)
+    return Response(
+        xml,
+        mimetype="application/xml; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=0, s-maxage=3600"},
+    )
 
 
 @app.get("/api/stats")
