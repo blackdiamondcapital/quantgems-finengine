@@ -82,26 +82,26 @@ function onEnter() {
 
 <template>
   <div class="search" @keydown.escape="open = false">
-    <label class="label muted" for="symbol-q">搜尋股票</label>
-    <div class="row">
+    <label class="label muted" for="symbol-q">股票代號</label>
+    <form class="row" @submit.prevent="onEnter">
       <input
         id="symbol-q"
         v-model="q"
-        type="text"
+        type="search"
         inputmode="search"
         enterkeyhint="go"
-        placeholder="代號或名稱，例如 2330 / 台積電"
+        placeholder="股票代號"
         autocomplete="off"
         autocorrect="off"
         autocapitalize="off"
         spellcheck="false"
+        aria-label="輸入股票代號"
         :readonly="iosReadonlyUntilFocus"
         @input="onInput"
         @focus="onInputFocus"
-        @keydown.enter.prevent="onEnter"
       />
-      <button class="cta" type="button" @click="onEnter">載入</button>
-    </div>
+      <button class="q-btn" type="submit" aria-label="查詢股票">Q</button>
+    </form>
     <ul v-if="open" class="menu" role="listbox">
       <li
         v-for="item in items"
@@ -128,6 +128,27 @@ function onEnter() {
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   margin-bottom: 0.45rem;
+  color: var(--gold, #e8c98a);
+}
+
+@media (max-width: 767px) {
+  .label {
+    /* 手機改以輸入框 placeholder「股票代號」為主 */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .row input::placeholder {
+    color: rgba(247, 237, 212, 0.72);
+    opacity: 1;
+  }
 }
 
 .row {
@@ -135,16 +156,29 @@ function onEnter() {
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0.45rem;
+  margin: 0;
 }
 
-.row button.cta {
+.q-btn {
   height: 38px;
   min-height: 38px;
-  min-width: 0;
-  padding: 0 0.85rem;
-  font-size: 0.82rem;
-  font-weight: 700;
+  min-width: 2.6rem;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(212, 175, 110, 0.5);
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, rgba(212, 175, 110, 0.28), rgba(212, 175, 110, 0.08));
+  color: var(--gold, #e8c98a);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 1rem;
+  font-weight: 750;
   letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.q-btn:hover {
+  border-color: rgba(212, 175, 110, 0.85);
+  color: #f3e0b0;
 }
 
 .menu {
@@ -209,11 +243,11 @@ function onEnter() {
     padding: 0 0.75rem;
   }
 
-  .row button.cta {
-    height: 36px;
-    min-height: 36px;
-    padding: 0 0.7rem;
-    font-size: 0.78rem;
+  .q-btn {
+    height: 44px;
+    min-height: 44px;
+    min-width: 2.85rem;
+    font-size: 1.05rem;
   }
 
   .menu li {
