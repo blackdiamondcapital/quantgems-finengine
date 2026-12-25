@@ -104,45 +104,4 @@ for (const page of pages) {
   await writeFile(resolve(distDir, page.file), html)
 }
 
-let stockItems = []
-try {
-  const resp = await fetch(`${origin}/api/symbols/public-seo?limit=4000`, {
-    headers: { Accept: 'application/json' },
-  })
-  if (resp.ok) {
-    const json = await resp.json()
-    stockItems = Array.isArray(json?.items) ? json.items : []
-  }
-} catch {
-  stockItems = []
-}
-
-const today = new Date().toISOString().slice(0, 10)
-function urlEntry(path, priority, changefreq = 'weekly') {
-  return [
-    '  <url>',
-    `    <loc>${origin}${path}</loc>`,
-    `    <lastmod>${today}</lastmod>`,
-    `    <changefreq>${changefreq}</changefreq>`,
-    `    <priority>${priority}</priority>`,
-    '  </url>',
-  ].join('\n')
-}
-
-const entries = [
-  urlEntry('/', '1.0', 'daily'),
-  urlEntry('/financial-statements', '0.9', 'daily'),
-  urlEntry('/financial-screener', '0.9', 'daily'),
-  ...stockItems
-    .map((item) => String(item?.code || '').trim())
-    .filter(Boolean)
-    .map((code) => urlEntry(`/stock/${encodeURIComponent(code)}`, '0.7', 'weekly')),
-]
-
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n`
-  + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
-  + `${entries.join('\n')}\n`
-  + `</urlset>\n`
-await writeFile(resolve(distDir, 'sitemap.xml'), sitemap)
-
-console.log(`Generated ${pages.length} SEO hubs, ${stockItems.length} stock sitemap URLs.`)
+console.log(`Generated ${pages.length} SEO hubs. Sitemap is served live at /sitemap.xml.`)

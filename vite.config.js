@@ -37,7 +37,6 @@ export default defineConfig(({ mode }) => {
           'apple-touch-icon.png',
           'og-image.png',
           'robots.txt',
-          'sitemap.xml',
           'llms.txt',
         ],
         manifest: {
@@ -89,7 +88,7 @@ export default defineConfig(({ mode }) => {
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/sitemap\.xml$/],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
